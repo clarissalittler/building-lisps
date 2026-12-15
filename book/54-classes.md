@@ -53,7 +53,10 @@ Both sets are available through `(practice :clos)` in the
 
 ## What belongs to a class?
 
-Start with an empty class. It will be surprisingly useful.
+Can we tell two things apart when the only thing we know
+about them is that they're instances of the same class?
+Let's give the class no slots at all so we can't cheat by
+comparing the contents.
 
 ```lisp
 (defclass strategy () ())

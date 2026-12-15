@@ -8,6 +8,19 @@ We're back in the Lisp-1 of Chapter 3. We'll expand one form
 into the language we already know how to interpret. The
 evaluator at the far end of this experiment won't change.
 
+Imagine that I cut `tmp` out of the call with scissors and
+pasted it into the expansion. I'd like one more thing on
+that scrap of paper. I'd like the address of the place I
+cut it from. Then, if there's any doubt about what the
+author meant by `tmp`, I can go back and look.
+
+Read the example from the outside in. The first `let` supplies
+the helper we want. The `let-syntax` gives the macro a local
+name, `add-credit`. Skip its definition for a moment and find
+the call at the bottom. Mark the `tmp` that belongs to the
+caller. Now look for the one place in the definition where
+we put the caller's piece of paper back into the program.
+
 ```lisp
 (let ((credit (lambda (x) (+ x 1))))
   (let-syntax
@@ -39,12 +52,6 @@ the first command's output.
 Follow those three names back to their binders. The two
 numbers come from different `let` forms. The function comes
 from the outermost one.
-
-Imagine that I cut `tmp` out of the call with scissors and
-pasted it into the expansion. I'd like one more thing on
-that scrap of paper. I'd like the address of the place I
-cut it from. Then, if there's any doubt about what the
-author meant by `tmp`, I can go back and look.
 
 Why keep an entire environment for one name? Try giving
 `add-credit` the argument `(+ tmp (credit 0))`. Now we
@@ -104,6 +111,11 @@ different marks. What happens to the binder in our example
 if we allocate a new mark for *every occurrence* instead?
 
 ## Lab · Leave exactly one name open
+
+Let's try to keep the useful part of `with-it`. I'd like
+the macro to supply `it`, but I reserve the right to add
+an offset of my own. To make mistakes visible we'll give
+both names a value on each side of the expansion.
 
 ```lisp
 (let ((it 7) (offset 2))

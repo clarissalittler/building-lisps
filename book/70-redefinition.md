@@ -1,7 +1,15 @@
 # 70. Can a function replace itself?
 
-Suppose we have a call in progress. We install a replacement.
-Which function finishes the addition?
+Reloading the rates file changed what the next customer
+would pay. I'm more concerned about the customer whose bill
+we're halfway through computing.
+
+There are three ways the old definition might matter. A call
+might already be running it. A caller might have saved the
+function object. Or somebody might use the name again. Let's
+arrange for all three to happen in one expression. Watch
+especially for the addition of 1. Which version of `amount`
+put it there, and which will supply the other operand?
 
 ```lisp
 (defun amount (n)

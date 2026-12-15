@@ -1,8 +1,19 @@
 # 13. The simplifier
 
-Open [target/simplify.lisp](../target/simplify.lisp). It has been in
-the repository since the only thing we could do with it was ask
-somebody else's Lisp to run it. Leave the file alone and try this.
+When we started this part we wanted to turn `(+ (* 1 x) (* 2 3))`
+into `(+ x 6)`. Count the changes. What should the caller see
+if we allow two, and what should it see if we allow only one?
+After the failed attempt, what's left in the *caller's* budget?
+
+A special variable lets each recursive call spend from the
+same budget. Multiple values let us report what we spent.
+A nonlocal exit lets us give up partway through a tree.
+We've tried each of those in isolation. Let's see whether they
+still work when one interrupts another.
+
+Open [target/simplify.lisp](../target/simplify.lisp). Until now
+we could ask somebody else's Lisp to run the whole file. Leave
+the file alone and try it on ours.
 
 ```sh
 sbcl --script run.lisp cl < target/simplify.lisp
@@ -115,6 +126,12 @@ after the decrement in your own copy. Which successful call now fails?
 What happens when the initial budget is zero and a rewrite is needed?
 
 ## Lab · A budget inside a budget
+
+I'd like to hire your simplifier to do a small job in the
+middle of a larger one of my own. If I give you a separate
+budget and you run out, will I ever get to finish my job?
+Keep track of the money *and* the two places we might land
+when you give up.
 
 ```lisp
 ; preload target/simplify.lisp

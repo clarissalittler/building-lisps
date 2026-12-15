@@ -61,6 +61,12 @@ with the same name.
 
 ## An expression in a variable's clothing
 
+Up to now we've asked whether a *call* needs expanding.
+Suppose I want to give a short name to an expression and
+have it run afresh every time I use the name. A `let` would
+run it once. A local function would make me write parentheses.
+Let's see how much work a bare name can do.
+
 ```lisp
 (let ((n 0))
   (symbol-macrolet ((tick (setq n (+ n 1))))
@@ -84,6 +90,12 @@ entry on the variable side of the environment. An ordinary
 ```
 
 ## An expansion that can decline
+
+We can do the arithmetic in `(step-up 6)` while compiling.
+In `(step-up n)` we may have to wait until the program runs.
+I'd like to offer the compiler the first opportunity without
+taking away the function it needs for the second. And we'd
+better be sure it's *our* `step-up` before we fold anything.
 
 ```lisp
 (defun step-up (x) (+ x 1))

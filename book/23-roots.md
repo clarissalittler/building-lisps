@@ -1,5 +1,14 @@
 # 23. Where do we start looking?
 
+Yesterday we stopped the machine, chose a result to keep and
+followed the arrows from it. I'm afraid we picked a particularly
+convenient time to stop. In practice we ask for space when
+we're in the middle of making something.
+
+Let's give the machine enough room to make two little lists
+and then run out just as we're about to put them together.
+Nobody can point to the result yet. How do we save the pieces?
+
 ```lisp
 (list (list 1) (list 2))
 ; heap => ((1) (2))
@@ -99,6 +108,11 @@ We know where guest values live from the layout of the machine. We
 only examine tag bits in those places.
 
 ## Lab · A reference in transit
+
+In Chapter 19 we put an answer somewhere safe while a
+cleanup borrowed the result register. A number made that
+rather easy. Let's send two freshly allocated lists instead
+and have the cleanup ask the collector for more space.
 
 ```lisp
 (let ((tag (list 'finish)))

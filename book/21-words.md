@@ -5,6 +5,13 @@ counter between them. I'd like to know how much of the rest of the
 program we have to keep around for that counter to work. First we
 need to be able to count the objects.
 
+We'll put a limit on memory and run the counter one more time.
+The `heap` command uses a version of our machine with a fixed
+number of places to put objects. Here we'll allow 32. When we
+run out, `sweep` asks the machine to find places it can reuse.
+Read the report alongside the answer. Could we have got away
+with simply handing out the places in order and stopping at 32?
+
 ```sh
 sbcl --script run.lisp heap sweep 32 < examples/counter.lisp
 ```

@@ -119,6 +119,12 @@ without a guest result and Ctrl-D at `cl>` to leave the REPL.
 
 ## Lab · Let the program decide first
 
+I've been sitting at the keyboard approving individual
+rewrites. I'd like the program to approve a few of the
+obvious ones on my behalf. Give it permission to pay for a
+proposed 4, then run out of money twice. Which proposal
+should I see when the debugger finally asks me?
+
 ```lisp
 (handler-bind
     ((budget-empty

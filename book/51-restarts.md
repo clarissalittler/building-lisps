@@ -5,21 +5,6 @@ inside, it needs another number. I know which number I'd
 like to give it. I haven't the foggiest idea where in its
 implementation to put that number.
 
-We can agree on the name of a repair.
-
-```lisp
-(restart-bind ((supply-number (lambda (n) (+ n 2))))
-  (list (restart-name (find-restart 'supply-number))
-        (invoke-restart 'supply-number 40)
-        (invoke-restart 'supply-number 10)))
-; conditions => (SUPPLY-NUMBER 42 12)
-```
-
-There isn't a condition in sight. We can make a restart
-available during any computation. Here the function returns
-to the code that invoked it. We can ask it to do something
-else a moment later.
-
 There are two directions of communication hiding here.
 Suppose a reader gets to the end of a damaged file. The
 reader is in a good position to say “I can use a value
@@ -34,6 +19,25 @@ as long as it's prepared to make the substitution. Code
 running during that interval can look up the offer and
 call it. The name is the part the two authors need to
 agree on.
+
+Common Lisp calls such an offer a *restart*. Let's take
+the damaged file out of the experiment for a moment. We'll
+offer a calculation named `supply-number` that adds two to
+whatever number it gets. Try taking up the same offer twice
+while it's available.
+
+```lisp
+(restart-bind ((supply-number (lambda (n) (+ n 2))))
+  (list (restart-name (find-restart 'supply-number))
+        (invoke-restart 'supply-number 40)
+        (invoke-restart 'supply-number 10)))
+; conditions => (SUPPLY-NUMBER 42 12)
+```
+
+There isn't a condition in sight. We can make a restart
+available during any computation. Here the function returns
+to the code that invoked it. We can ask it to do something
+else a moment later.
 
 ## Find a particular offer
 

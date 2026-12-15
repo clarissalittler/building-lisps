@@ -68,6 +68,13 @@ look at the body of a single method.
 
 ## A small inspector in guest Lisp
 
+Let's make the last two questions a little easier to ask
+at the prompt. Instead of a handful of printed method
+objects I'd like to see one row per method, with the names
+of the classes it expects in argument order. That will let
+us read the dispatch decision alongside the original
+`defmethod` forms.
+
 ```lisp
 ; preload target/strategies.lisp
 (defun class-names (classes)

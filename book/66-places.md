@@ -102,6 +102,13 @@ whose current value would be an error to read.
 
 ## Let another expander do it
 
+Suppose I call the first element of a pair its head.
+I already have a perfectly good way to set its `car`. I'd
+hate to have to repeat all the decisions about evaluation
+order just to give the same place a second spelling. Can we
+translate the request while the caller's environment is
+still available?
+
 ```lisp
 (define-setf-expander head-place (x &environment env)
   (get-setf-expansion (list 'car x) env))

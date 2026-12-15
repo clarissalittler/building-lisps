@@ -1,5 +1,10 @@
 # 18. A compiler that needs a running Lisp
 
+In Chapter 9 we managed to add `or` to our Lisp without
+editing the evaluator. I'd very much like to leave the compiler
+alone too. Suppose we give it `(or nil 42)`. What would you
+expect to find in the instructions it writes?
+
 ```sh
 sbcl --script run.lisp dis '(or nil 42)'
 ```

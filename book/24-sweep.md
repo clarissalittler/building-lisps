@@ -1,6 +1,13 @@
 # 24. Mark once, sweep once
 
-Make a heap containing a single pair whose cdr points back to itself.
+It would be convenient if we could decide whether to keep a
+pair by asking whether anything points to it. Here's a pair
+that can arrange to pass that test indefinitely.
+
+We'll make its cdr point back to itself. First we'll let the
+machine hold the pair as its answer. Then we'll take the
+answer away. The pair itself won't change at all. What should
+a collector do differently on the two visits?
 We'll use the host to make the cycle so you can see the exact
 field we change. In [Chapter 71](71-images.md) we'll use the
 guest's `rplacd` to make a considerably more interesting one.

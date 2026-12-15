@@ -62,6 +62,12 @@ adds `append` and `reverse` to the Chapter 3 primitives.
 
 ## Two choices
 
+Let's bring back the search for pairs that add up to 4.
+Suppose we resume the first choice with 1. The computation
+we've just resumed asks us to make another choice. Who will
+answer that request, and what will the first resumption
+return after we've tried all three values of `y`?
+
 ```lisp
 (handle 'choose
   (lambda ()

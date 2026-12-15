@@ -60,6 +60,12 @@ Its value is `nil`. We do the addition. Moving the decision
 from the generated `if` into the macro body would have
 changed the answer without changing either binding.
 
+Suppose the expansion is just `nil`. That's a perfectly good
+way to say “do nothing and return false.” How will the evaluator
+tell the difference between a macro that said that and a failed
+search for a macro? In one case we can throw the whole call
+away. In the other we still owe somebody a function call.
+
 Make `expand-once` return two host values, the replacement and a
 flag. On a miss return the original and false. Don't use the
 replacement itself as the flag.

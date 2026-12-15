@@ -3,6 +3,13 @@
 We've built enough machinery that it would be nice to see it do
 something besides demonstrate the necessity of the machinery.
 
+I've kept two programs for the occasion. The little interpreter
+from Chapter 5 will tell us whether a closure still remembers
+the right binding of `x`. The simplifier will tell us whether
+we can leave a computation halfway through and still put the
+budget back. Let's run each file twice without changing a
+character of it.
+
 ```sh
 sbcl --script run.lisp cl < examples/tower.lisp
 sbcl --script run.lisp vm < examples/tower.lisp

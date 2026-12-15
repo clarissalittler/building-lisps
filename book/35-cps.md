@@ -1,7 +1,24 @@
 # 35. An evaluator that returns requests
 
-Let's go back to the first Lisp in which we had closures. This
-was a perfectly sensible program there.
+In the tree walker we could predict what would happen after
+we'd visited the left child. In the evaluator that depends
+on what sort of expression the child belongs to. An integer
+might be the first argument of an addition, the test of an
+`if`, or the entire program. It would be a shame to complicate
+our implementation of integers to account for this variety.
+
+So we'll give every call to the evaluator a third argument,
+the continuation. What does it remember?
+In the addition it remembers which arguments we have left
+to evaluate. In the conditional it remembers the two branches.
+At the very outside, all it has to do is give us our answer.
+In each case the integer rule can do the same thing. Deliver
+the number to whoever asked for it.
+
+To see what belongs in that third argument, let's go back to
+Chapter 3. Stop the following program just after it has found
+the value of `f` in the call. Are we ready to add yet? Which
+part of the old evaluator remembers the 40 and the 2 for us?
 
 ```lisp
 (let ((f +))
@@ -20,20 +37,6 @@ value. We'll borrow two control operations from Scheme. We'll
 keep our existing syntax, left-to-right evaluation and `nil`
 as the only false value. The `cl`, `vm`, `heap` and `opt`
 commands still run the Common Lisp project.
-
-In the tree walker we could predict what would happen after
-we'd visited the left child. In the evaluator that depends
-on what sort of expression the child belongs to. An integer
-might be the first argument of an addition, the test of an
-`if`, or the entire program. It would be a shame to complicate
-our implementation of integers to account for this variety.
-
-We'll give every call to the evaluator a third argument.
-In the addition it remembers which arguments we have left
-to evaluate. In the conditional it remembers the two branches.
-At the very outside, all it has to do is give us our answer.
-In each case the integer rule can do the same thing. Deliver
-the number to whoever asked for it.
 
 ## Follow a conditional
 
@@ -69,6 +72,12 @@ Circle the free variables of this lambda. There are four,
 in Chapter 36.
 
 ## There's a call inside the call
+
+In our Lisp-1, finding the function to call can involve
+running an arbitrary program. If we start evaluating its
+arguments too soon we'll get a different answer. Let's
+have the operator set a counter, the first two arguments
+change it and the last one report what happened.
 
 ```lisp
 (let ((x 0))

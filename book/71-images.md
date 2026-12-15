@@ -1,5 +1,17 @@
 # 71. Save the ring
 
+I'd like to stop Lisp for the night and pick up my counter
+in the morning. Repeating the definition would give me a
+brand new counter. Even writing down its last value leaves
+me with some work to do. I have two functions, and whatever
+one of them changes the other has to be able to see.
+
+Let's make it particularly easy to detect a bad copy.
+We'll put both functions in the car of a pair and point
+the cdr back to the pair itself. Now we have two tests of
+identity, one we can make with `eq` and one we can make
+by changing the counter.
+
 A perfectly reasonable first attempt at saving a Lisp object is to
 print it to a file. Try printing [this one](../examples/ring.lisp)
 on paper.

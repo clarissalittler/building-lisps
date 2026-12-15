@@ -1,7 +1,15 @@
 # 73. How big is an integer?
 
-Here is the smallest foreign interface I know how to find
-interesting. We can call exactly one C function.
+We've just carried a value from one Lisp process to another.
+Now I'd like to send one to a program that has never heard
+of our tags. We'll call a single C function, `abs`, and ask
+it to send back a nonnegative integer.
+
+Why go outside Lisp to compute an absolute value? We
+could write the guest function in one line. That's just
+what I like about this example. We can settle the question
+of what the arithmetic ought to do before we let the two
+implementations anywhere near each other.
 
 ```lisp
 (list (foreign-abs -42) (foreign-abs 0) (foreign-abs 7))
@@ -14,12 +22,6 @@ to the VM on standard input.
 ```sh
 echo '(foreign-abs -42)' | sbcl --script run.lisp heap copy 256
 ```
-
-Why go outside Lisp to compute an absolute value? We
-could write the guest function in one line. That's just
-what I like about this example. We can settle the question
-of what the arithmetic ought to do before we let the two
-implementations anywhere near each other.
 
 Write down what each participant thinks is being passed
 for the first call. The guest programmer wrote the number

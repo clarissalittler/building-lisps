@@ -85,6 +85,12 @@ activation when it tries to throw to the old key. See the standard on
 [block](https://www.lispworks.com/documentation/HyperSpec/Body/s_block.htm)
 and [return-from](https://www.lispworks.com/documentation/HyperSpec/Body/s_ret_fr.htm).
 
+When I search a list I usually know I'm done well before the
+bottom of the function. I could put a `block` around the body
+and name it after the function. If you and I keep writing
+exactly that same wrapper, perhaps the evaluator could supply
+it for us.
+
 Give each named function an implicit block around its body. The
 function name is a perfectly good block name. This rule belongs in
 [call-procedure](../src/arguments.lisp) after the parameters have

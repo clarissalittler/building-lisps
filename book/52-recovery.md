@@ -1,5 +1,17 @@
 # 52. Keep the work we've done
 
+At the end of Chapter 51 we could offer to supply a missing
+number. There was an awkward detail. If the repair function
+just returned, we'd be back in a handler for an error. Letting
+that handler return in turn would tell the system to keep
+looking for help.
+
+Let's say where we'd like to end up instead. I was adding 2
+to a number when I discovered it was missing. I'd be quite
+happy to abandon the attempt to obtain the number, provided
+I can keep the addition. We'll put `restart-case` around
+exactly the computation we're prepared to abandon.
+
 Put your finger on the call to `error`. Where will the
 number 40 first be available? Where does the addition of
 2 take place?
@@ -110,6 +122,11 @@ the right product once. Which of those would be duplicated
 if we restarted the *entire* traversal with a budget of two?
 
 ## Lab · Stop a little earlier
+
+So far the first multiplication has been able to finish.
+Take away even that first unit. If we ask for a partial
+result now, can we avoid visiting the right child altogether?
+The value alone won't settle this. Check the visit log.
 
 ```lisp
 ; preload target/recover.lisp

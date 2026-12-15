@@ -1,8 +1,17 @@
 # 72. Two paths to one binding
 
-Before you let the writer run, try to find the integer 40 by
-following the reader closure. Then start over and follow the writer.
-You should end up pointing at the very same row.
+We've started another process and read the ring back in.
+Suppose both functions came back with a copy of 40. Asking
+for the score would tell us very little. Even asking the
+function that adds two for its answer might leave us quite
+satisfied. It's the *next* question that could give us a
+nasty surprise.
+
+Look inside the restored pair. Its car holds a list of two
+functions. We'll call the one that changes the counter the
+writer and the one that reports it the reader. Follow each
+of them to the 40 in the drawing below. Do your fingers
+meet before you let the writer run?
 
 ```lisp
 ; image lab

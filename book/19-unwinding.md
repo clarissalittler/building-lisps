@@ -1,5 +1,14 @@
 # 19. An answer in transit
 
+Imagine closing a file on the way out of a computation.
+We've worked out the answer, and we have a little more Lisp
+to run before we can deliver it. Where do we put the answer
+while the cleanup uses the result register?
+
+We'll keep the file out of it. Give the cleanup the smallest
+job that will expose the problem. Have it leave a different
+number in the register.
+
 ```lisp
 ; step
 (catch 'stop
@@ -31,6 +40,11 @@ left off. If it decides to throw somewhere else, we'll have
 to be prepared to abandon even an escape in progress.
 
 ## The destination is more than a program counter
+
+Suppose we simply set the program counter to the instruction
+after the `catch`. What would be on the operand stack when
+we got there? Here's a throw that ought to interrupt one
+function call while letting another finish.
 
 ```lisp
 (list 1 (catch 'stop (+ 9 (throw 'stop 2))) 3)
@@ -137,6 +151,11 @@ There can be several pending transfers, and the control stack already
 records their order.
 
 ## Get the dynamic bindings right
+
+There's one more order of events we can get wrong. Should
+we restore all the old special bindings as soon as we find
+the destination? Put a cleanup on each side of a new binding
+and let each report the value it sees on the way out.
 
 ```lisp
 ; step

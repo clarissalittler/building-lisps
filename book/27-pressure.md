@@ -116,6 +116,13 @@ as we found it at the end of execution.
 
 ## The return of the simplifier
 
+So far we've made pressure by doing a little work many times.
+There's another way to get into trouble. A single operation
+can ask for more room than we have left, even when very little
+is alive. Before you run these commands, look at the tree
+`(+ (* 1 x) (* 2 3))`. How large a request would you expect
+to see? Keep that estimate for the first run.
+
 ```sh
 sbcl --script run.lisp heap sweep 128 < target/simplify.lisp
 sbcl --script run.lisp heap sweep 160 < target/simplify.lisp

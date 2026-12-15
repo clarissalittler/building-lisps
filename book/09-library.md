@@ -1,6 +1,13 @@
 # 9. How little needs to be primitive?
 
-Start a fresh session at the host prompt.
+I'd like `(when ready (start) (log-start))` to do both things
+in order if we're ready, and neither if we aren't. We already
+have `if` to make the decision and `progn` to run the two forms.
+Who ought to put them together?
+
+Let's see how much of the language disappears if we leave
+one file on disk. At the host prompt, make a guest session
+without its usual library.
 
 ```lisp
 (defparameter *bare* (new-session :library nil))

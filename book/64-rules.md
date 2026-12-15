@@ -1,8 +1,15 @@
 # 64. Patterns that remember bindings
 
-Cross out the code in Chapter 63 that takes apart the call.
-Cross out the code that makes lists. Here's what I'd like
-to have left.
+Go back to `add-credit` in Chapter 63. I wrote `(second form)`
+to get the caller's argument. Then I had to wrap it in a
+syntactic closure to remind the expander that I'd got it from
+the caller. It seems a pity to have to tell it twice.
+
+Let's write down a sample call with a hole named `x` and
+next to it the expression we'd like in return. Every place
+we put `x` in that expression should get the caller's piece
+of syntax, complete with its surroundings. Read the line
+beginning `((_ x)` as that pair of instructions.
 
 ```lisp
 (let ((credit (lambda (x) (+ x 1))))
@@ -59,6 +66,12 @@ and uses `nil` for false.
 
 ## Literals ask a binding question
 
+Sometimes an argument is a word in the little language a
+macro defines. I'd like `otherwise` to introduce a default
+case. But what if you have a perfectly good variable named
+`otherwise` and want to pass it to me? Both calls below
+have exactly the same letters between their parentheses.
+
 ```lisp
 (let-syntax
     ((route (syntax-rules (otherwise)
@@ -81,6 +94,11 @@ binding a single variable. Using the empty binding list to
 signal failure would skip precisely that rule.
 
 ## Zero is a number of matches
+
+A macro that accepts a whole body has to match more than
+one form. In Chapter 9 we even allowed `(when t)` with no
+body at all. Let's see whether a pattern can do that.
+Read the dots as “as many of the preceding piece as fit.”
 
 ```lisp
 (let-syntax

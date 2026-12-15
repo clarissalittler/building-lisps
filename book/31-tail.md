@@ -1,5 +1,15 @@
 # 31. Who is waiting for the answer?
 
+Suppose I ask you for an answer and you ask a friend. When
+your friend replies, all you intend to do is repeat the answer
+to me. You could have given your friend my return address.
+
+Our machine saves a return address on every ordinary call.
+Call `walk` with 8. It will make eight more calls, each
+with one less than the last. At zero we have nine invocations
+and just one answer. How many return addresses do we need
+to get that answer back to the person who asked?
+
 ```lisp
 ; tail lab
 (labels ((walk (n)

@@ -1,7 +1,13 @@
 # 3. What survives a function call?
 
-Our calculator can already pass an integer as an argument. Find the line
-that prevents it from passing addition.
+Think back to the scorekeeper. I can give our calculator the
+score. If I want to switch from awarding points to taking them
+away I still have to edit the expression that does the arithmetic.
+
+Let's try a smaller change than writing a function of our own.
+We already have addition. Can we give it another name? The
+`one` in the comment names the evaluator we're about to write.
+Try to follow the example through the old one first.
 
 ```lisp
 (let ((f +))
@@ -122,6 +128,21 @@ use a loop that stops at the end of the shorter list, a missing argument
 might silently pick up an outer binding of the same name. Try
 `(let ((x 99)) ((lambda (x) x)))`. Demand an error.
 
+We can finally try the scoring rule from the beginning of the book.
+
+```lisp
+(let ((f (lambda (x) (+ x 1))))
+  (f 41))
+; one => 42
+```
+
+Put a finger on `(ev op)` in the code you just wrote. When we
+reach `(f 41)`, `op` is the symbol `f`. Evaluating it finds the
+closure stored by `let`. Now move your finger to `extend`.
+Which name gets paired with 41? It's `x`, the parameter we
+saved when we made the closure. Change `+` to `-` and follow
+the same two lookups on the way to 40.
+
 ### Trace the two environments
 
 Here are the bindings that matter for [the scope experiment](../examples/scope.lisp).
@@ -204,6 +225,15 @@ made this work almost for free. A compiler that wants to keep `n` in a
 register has more explaining to do.
 
 ## Lab · Separate calls, shared state
+
+Suppose we're keeping score for two players. Each player needs
+a way to advance the score and a way to ask what it is. Both
+operations had better agree about the score. The players would
+probably prefer that we stop sharing at that point.
+
+We'll return the two operations in a list, with the one that
+changes the score first. Draw a line around the functions
+that ought to see each change.
 
 ```lisp
 (let ((make-counter

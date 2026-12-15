@@ -1,5 +1,14 @@
 # 16. How far away is x?
 
+So far, asking where to go next has meant asking for a byte
+offset in the program in front of us. A function call takes
+us into a different piece of code altogether. We have to get
+there with the right variables and get back with an answer.
+
+Let's give the addition below one number from each side of
+the call. The caller supplies 2 as an argument. Where will
+the machine find the 40?
+
 ```lisp
 ; step
 (let ((x 40)) ((lambda (y) (+ x y)) 2))
@@ -96,6 +105,12 @@ registers, it leaves the callee's results alone. Try putting the results
 in the saved registers as well. Which answer does your adder return now?
 
 ## Lab · How much copying is too much?
+
+Suppose I make a closure halfway through a `let*` and keep
+filling in the frame afterwards. A later binding might have
+the very same name as one the closure uses. Do I need to
+give the closure a private copy of the frame as it stood
+at the moment I made it?
 
 ```lisp
 (let* ((x 1)

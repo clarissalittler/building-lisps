@@ -1,5 +1,16 @@
 # 15. The branch whose address we don't know
 
+Our machine can follow a straight line of instructions. That
+was convenient when we wanted both the sum and the difference
+before multiplying. It poses a small problem for `if`. Somewhere
+in the middle of that line we'll have to say “skip ahead to the
+other branch.” How far ahead? We've only just started writing
+the first branch.
+
+Let's revive the calculator's favourite way of detecting an
+unwanted evaluation. Watch for the instruction that would
+take the car of 17.
+
 ```lisp
 ; step
 (if nil (car 17) 42)

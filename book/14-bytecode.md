@@ -64,9 +64,17 @@ In fact, by looking at the stack just before the subtraction
 starts we can tell there's an unfinished multiplication without
 looking at the source.
 
-You'll need a byte vector and a table of constants, which we'll call
-the pool. Together with a name and a count of local slots, these make a
-`chunk`. Get a listing from the reference compiler.
+How would you write down “fetch the function named `-`”?
+We could give the instruction a number, but the symbol `-`
+itself is a Lisp object. So is the list in a quotation,
+which could be longer than the entire program. Let's keep
+those objects in a table and put just the index in the
+instruction. That way we can find the next instruction
+without knowing a thing about the object.
+
+We'll call the table the *constant pool*. Bundle it with a byte
+vector containing the instructions, a name and a count of local
+slots. That's a `chunk`. Get a listing from the reference compiler.
 
 ```sh
 sbcl --script run.lisp dis '(- 50 8)'

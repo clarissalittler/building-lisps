@@ -1,7 +1,16 @@
 # 42. Who answers this request?
 
-Let's write a bit of arithmetic that doesn't know where one of
-its operands is coming from.
+I know what it costs to ship a book. I don't know what the
+book costs. I'd like to write the calculation once, then run
+it with a price from the catalogue, with no price available
+and with two competing offers.
+
+We could pass in a function to look up the price. The awkward
+case is the one with two offers. I'd like to finish the same
+calculation once for *each* price. In Chapter 41 we learned
+how to save just that much work. Let's give the request a
+name, `ask`, so we can tell which part of the program has
+offered to answer it. Shipping is 2.
 
 ```lisp
 (handle 'ask
@@ -105,6 +114,12 @@ see the [OCaml manual on deep and shallow handlers](https://ocaml.org/manual/5.3
 Our examples depend on being able to resume more than once.
 
 ## Lab · Count the normal returns
+
+Suppose both the price and the shipping charge have to be
+looked up. I'd like to put a label on the finished bill.
+If we attach it each time we answer a question, we might
+find ourselves trying to add a labelled bill to a number.
+Follow the computation all the way to its normal return.
 
 ```lisp
 (handle 'ask

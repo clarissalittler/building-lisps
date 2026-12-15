@@ -1,5 +1,14 @@
 # 30. Does anybody need a function object?
 
+Last chapter we made a closure small enough to carry away
+without taking the entire frame with it. Now imagine that I
+promise to do all my counting here, before I leave. Would
+you still go to the trouble of making me something to carry?
+
+Compare these two calls with the counter we returned to its
+caller. Look for a place where anybody gets hold of `bump`
+long enough to save it.
+
 ```lisp
 (let ((n 40))
   (flet ((bump (x) (setq n (+ n x))))

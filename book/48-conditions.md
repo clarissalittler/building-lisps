@@ -1,7 +1,9 @@
 # 48. What went wrong?
 
-Give the [Chapter 13 simplifier](../target/simplify.lisp) one
-rewrite and this tree.
+Suppose you've sent me a bug report. You ran the
+[Chapter 13 simplifier](../target/simplify.lisp) with a budget
+of one and it gave up. I've still got your input and the answer
+you got back. What can I tell from those two pieces of evidence?
 
 ```lisp
 ; preload target/simplify.lisp
@@ -41,6 +43,13 @@ record of them now. Then we'll look for somebody interested
 in the record *while we're still here*.
 
 ## Make the problem an object
+
+Two people might be interested. Someone keeping a log wants
+to hear about any error. Someone willing to pay for one more
+rewrite wants to know specifically that the budget ran out.
+We'll give our record a type, `budget-empty`, and make that
+type a kind of `error`. The last two questions in this
+experiment are the ones those two people would ask.
 
 ```lisp
 (define-condition budget-empty (error)

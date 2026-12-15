@@ -3,6 +3,11 @@
 Suppose you fix the last parenthesis of a file after a load failed.
 Is it safe to load the file again?
 
+Before we break a file, let's give ourselves a way to see
+whether we've run part of it twice. Imagine the first two
+lines below at the top of the file. Type them a second time
+in the *same* session, just as a second load would.
+
 ```lisp
 (defvar *loads* 0)
 (setq *loads* (+ *loads* 1))

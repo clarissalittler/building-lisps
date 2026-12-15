@@ -1,5 +1,16 @@
 # 7. Did you mean nil?
 
+I have a roll of numbered tickets. Unless you tell me otherwise
+I'll print yours on blue paper. You can also ask for plain paper,
+which we'll represent by `nil`. At the end of the day I'd like
+to know how often people actually asked for blue.
+
+That gives us three orders to get right. Leave the colour out,
+ask for plain paper, and ask for blue. In the definition below,
+`&optional` says the caller may omit the colour. The next two
+pieces of the specification tell us what to use in that case
+and where to record whether the caller made a choice.
+
 ```lisp
 (defun take-ticket (n &optional (colour 'blue supplied))
   (list n colour supplied))
@@ -96,6 +107,11 @@ Doing that here would break the very first default.
 
 ## Force the mistake to be observable
 
+Suppose computing the default actually issued a ticket. If we
+issued it and then threw it away whenever the caller supplied
+a value, all our tests of the returned colour might still pass.
+Let's count the tickets and see whether any go missing.
+
 ```lisp
 (let ((calls 0))
   (flet ((probe (&optional (x (setq calls (+ calls 1)) given))
@@ -110,6 +126,12 @@ the counter gives you away. Use the [ordinary lambda list rules](https://www.lis
 to design a fourth call where a default itself returns a function.
 
 ## Who evaluates the arguments to apply?
+
+With `&rest` we've learned how to gather arguments into a
+list. Now suppose somebody has given us the list and we
+want to make a call. We have to decide whether its elements
+are expressions to run or values ready to hand over. Let's
+include one element that would give us 42 if we ran it.
 
 ```lisp
 (defun pack (a b &rest tail) (list a b tail))

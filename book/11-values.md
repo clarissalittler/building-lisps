@@ -1,5 +1,24 @@
 # 11. How many answers did we get?
 
+Suppose our simplifier wants to tell us both what it simplified
+and how many units it spent. We could return `(list tree cost)`.
+That would work, but it would change every existing caller. One
+that used to ask for the operator with `(car (simplify tree))`
+would suddenly get back a whole tree.
+
+What if we put the simplified tree first and made it possible for
+the caller to ask for any further answers? An old caller could
+keep using `car`. A caller interested in the cost could arrange
+to receive both values. The body of `simplify` could be identical
+in the two cases. The difference would be in the expression
+surrounding the call.
+
+In Common Lisp, `values` delivers as many answers as you give
+it arguments. To see all of them at once we'll use
+`multiple-value-list`, which collects the answers into a list.
+Count how many answers cross the gap between the two operators
+in each of these four calls.
+
 ```lisp
 (list (multiple-value-list (values))
       (multiple-value-list (values nil))
@@ -15,19 +34,6 @@ trying to distinguish the last two.
 Run `sbcl --script run.lisp cl "(values 3 4)"`. The driver prints two
 lines. Now try `(values)`. The line beginning with a semicolon is a
 diagnostic from the driver. The guest supplied no objects to print.
-
-Suppose our simplifier wants to tell us both what it simplified
-and how many units it spent. We could return `(list tree cost)`.
-That would work, but it would change every existing caller. One
-that used to ask for the operator with `(car (simplify tree))`
-would suddenly get back a whole tree.
-
-What if we put the simplified tree first and made it possible for
-the caller to ask for any further answers? An old caller could
-keep using `car`. A caller interested in the cost could arrange
-to receive both values. The body of `simplify` could be identical
-in the two cases. The difference would be in the expression
-surrounding the call.
 
 ## Let the consumer decide
 
@@ -122,6 +128,11 @@ must retain results across a read, it collects them, then uses the
 host `values-list` to return them after seeing end of input.
 
 ## Lab · A macro that loses an answer
+
+There isn't a single mention of multiple values in the
+library we wrote in Chapter 9. That's a reason to go back
+and test it. In particular, `or` sometimes saves an answer
+in a temporary variable. How many answers fit in there?
 
 ```lisp
 (list (multiple-value-list (or (values 1 2) 3))

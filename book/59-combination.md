@@ -1,8 +1,14 @@
 # 59. Who calls the next method?
 
-If you've been following along by implementing the dispatcher
-yourself, you can already get surprisingly far by calling
-the first applicable method. Try this.
+Suppose we've written a perfectly good way to work out a
+charge, ten times the quantity. Now somebody wants a surcharge
+of two on whole numbers. I'd like to write down the two in
+the new method and leave the ten in one place. If the basic
+rate changes next week, I know which line to edit.
+
+We already know how to put the integer method first. What
+the integer method wants to know is what the charge *would
+have been* if we'd never installed it.
 
 ```lisp
 (defmethod charge ((n number)) (* n 10))

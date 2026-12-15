@@ -1,5 +1,15 @@
 # 36. Five lambdas become a machine
 
+Stop the evaluator from Chapter 35 just after it has computed
+the 2 in `(+ 1 (* 2 3))`. I'd like to ask it what it has left
+to do. It can give me a function. If I call that function I'll
+find out what happens next, at the expense of having gone
+ahead and done it.
+
+I'd rather be able to look. Somewhere in that function it says
+we've still got to evaluate 3. Can we get the evaluator to
+leave that information out where we can read it?
+
 Find all the places where we make a new continuation in
 [cps.lisp](../src/cps.lisp). Ignore the syntax case named
 `lambda`. That one constructs a guest procedure. We're looking
@@ -120,6 +130,12 @@ value 6. Step 14 has the procedure for addition and the arguments
 `(1 6)`. Step 15 delivers 7 to an empty stack. Step 16 is done.
 
 ## Lab · Find the tail call
+
+Chapter 31's compiler had to look ahead in the instructions
+to see whether a call could inherit its caller's return
+address. Here we can look directly at what the caller has
+left to do. What should happen to the length of that list
+as the number counts down?
 
 ```lisp
 (let ((down nil))

@@ -75,6 +75,12 @@ has side effects.
 
 ## What happens on the way out?
 
+There's a small ambiguity in the word “suspend.” While
+you're considering my question, am I still inside the
+computation that asked it? Let's put a `dynamic-wind` around
+just the asking and read the log once before we reply and
+once afterwards.
+
 ```lisp
 (let ((log nil))
   (let ((c (coroutine

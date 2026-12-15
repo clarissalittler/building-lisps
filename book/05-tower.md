@@ -5,6 +5,13 @@ Chapter 4? We don't have `defun`. We can't even read a string. We do
 have `labels`, and for the next few pages that's going to do a fairly
 unreasonable amount of work.
 
+We have a good test at hand. In Chapter 3 a function stored
+in `f` could be called with `(f 2)`. Chapter 4 took that away.
+Let's write an interpreter *in* Chapter 4's Lisp that lets
+us do it again. The file below contains both the interpreter
+and the program we want it to run. See if you can find where
+one ends and the other begins.
+
 ```sh
 sbcl --script run.lisp two < examples/tower.lisp
 ```

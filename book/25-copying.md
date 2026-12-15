@@ -1,11 +1,5 @@
 # 25. Changing an address
 
-In the [counter experiment](22-counter.md) select **Copying** and
-keep the returned list. The first copy is from 5 to 6. The object
-at 6 is a pair whose fields still point at 2 and 4. If we were to
-clear the old space now, we'd have a lovely new pair with two
-completely useless pointers.
-
 Last chapter we found the live objects, then took a second
 trip through the heap to find the rest. Suppose one object
 survives in a million positions. That second trip is going
@@ -26,7 +20,19 @@ time we copy reachable objects to the empty region and change every
 reference we find to point at the new copy. Next time, we exchange
 roles.
 
+In the [counter experiment](22-counter.md) select **Copying** and
+keep the returned list. The first copy is from 5 to 6. The object
+at 6 is a pair whose fields still point at 2 and 4. If we were to
+clear the old space now, we'd have a lovely new pair with two
+completely useless pointers.
+
 ## Three integers to start with
+
+The new pair has given us two jobs. We have to find room for
+the next copy and we have to remember which copies still have
+old addresses in them. We could keep a separate list of work
+to do. Instead, leave the copies in the order we made them
+and run a finger along the row as we repair them.
 
 For a heap of capacity 6 the first active half starts at 0. Let
 `new`, `scan` and `next` all start at 6. Maintain this picture.

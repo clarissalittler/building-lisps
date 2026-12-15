@@ -50,6 +50,13 @@ of calling `helper` a good deal earlier.
 
 ## A helper for the compiler
 
+Imagine handing the compiled file to somebody else. What
+will they need `helper` for? If expansion has already put
+42 in the file, our customer can get along very nicely
+without it. We, on the other hand, need it before we can
+finish making the file. Let's put that distinction in the
+source.
+
 ```lisp
 (eval-when (:compile-toplevel :execute)
   (defun helper () 42))

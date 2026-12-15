@@ -57,6 +57,12 @@ alternatives we can put it back and ask it the same question.
 
 ## The entire search
 
+There is still one case we haven't accounted for. What was
+the value of `fail` *before the first choice*? Once we've
+tried every pair, one last failure should hand us the answers
+we've accumulated. That gives us a use for a second saved
+continuation, this time at the outside of the whole search.
+
 Here's [search.lisp](../examples/search.lisp). Cover up the
 second `call/cc` for a moment and follow the definition of
 `choose`.

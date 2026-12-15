@@ -1,7 +1,14 @@
 # 22. Keeping one counter
 
-How many objects does it take to remember 40? This turns out to depend
-rather heavily on who wants to know.
+If I give you both operations of a counter, I expect you to
+be able to change the number and read it back. Suppose I
+give you only the operation that adds one. You can still
+use it tomorrow. What will the machine need to keep overnight?
+
+Let's start with 40 and give ourselves six places to put
+objects. I'll even waste one of them on a list containing 99
+that nobody will ever ask for again. That's one object we
+can agree to throw away. See if you can find any others.
 
 ```lisp
 ; heap lab

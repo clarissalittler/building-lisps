@@ -35,6 +35,13 @@ the arguments before comparing the survivors.
 
 ## Let the author set the order
 
+Suppose the capabilities of the printer should settle a
+disagreement before the kind of document does. I'd hate to
+have to edit every call in the program to put the printer
+first. Let's change the order of *comparison* and leave
+the arguments where they are. Which of our three answers
+could possibly change?
+
 ```lisp
 (defgeneric choose-again (x y)
   (:argument-precedence-order y x))
@@ -85,6 +92,12 @@ A more precise second specializer doesn't get a chance to
 vote if the first argument has decided the election.
 
 ## Lab · When does the expression run?
+
+What if I describe the distinguished object with a variable
+and then change my mind about its value? A dispatcher that
+looks up the variable on every call will quietly move the
+method from one object to another. We can detect that move
+by asking about both objects.
 
 ```lisp
 (defparameter *special-number* 7)

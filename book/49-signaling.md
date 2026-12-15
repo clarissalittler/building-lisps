@@ -1,8 +1,14 @@
 # 49. Who wants to know?
 
-Here's an experiment to try before implementing `signal`.
-Make a prediction about each of the three elements of the
-answer.
+Suppose I'd like to count the number of times the simplifier
+runs out of money. I want to be able to install my counter
+around your program without interfering with whatever you
+already do about the bill.
+
+Let's try it on a simpler event, a pulse. `signal` announces
+one. `handler-bind` lets me say which function to call when a
+pulse goes by. I'll have that function return a conspicuous
+number so we can see whether it gets into your calculation.
 
 ```lisp
 (define-condition pulse () ())
@@ -24,12 +30,10 @@ This gives us a useful way to observe a program. Install a
 handler that records the conditions we're interested in and
 then returns. The next handler still gets its chance.
 
-Imagine installing that counter around a program written by
-somebody else. The author has already arranged for a handler
-to ring a bell on each pulse. Do you expect the bell to stop
-ringing the day you add the counter? Neither do I. It would
-be especially odd if the answer depended on the value of the
-last expression in our counting function.
+Now put a handler that rings a bell around the whole experiment.
+Do you expect the bell to stop ringing the day you add the
+counter? It would be especially odd if the answer depended
+on the last expression in our counting function.
 
 Compare this with our `ask` handler in Chapter 42. There the
 body was waiting for somebody to supply a price. Here the
@@ -106,6 +110,12 @@ has its own cursor. When the handler returns we can go right
 on trying its siblings. See the [handler binding rules](https://www.lispworks.com/documentation/HyperSpec/Body/m_handle.htm).
 
 ## Lab · Keep the object
+
+So far we've given `signal` the name of a condition type
+and left it to make the object. In the simplifier we'll
+already have a particular object full of information about
+the tree. If we hand that object to `signal`, which object
+will turn up in the handler?
 
 ```lisp
 (define-condition chime () ())

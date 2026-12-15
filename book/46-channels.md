@@ -100,6 +100,11 @@ and trace the other row of the table.
 
 ## An empty ready queue
 
+Before we had channels, the scheduler could go home as soon
+as it ran out of ready jobs. Try applying that rule to the
+following two jobs. By the time the queue is empty, how
+many of the jobs have actually returned?
+
 ```lisp
 (schedule
   (list (list 'a (lambda () (send 'x 1)))

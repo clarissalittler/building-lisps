@@ -110,6 +110,12 @@ too. Which of the four entries could we safely have kept?
 
 ## Lab · Undo the change
 
+Suppose a walk has just filled the cache with decisions
+that use our new method. If we withdraw the method now,
+there are two places to look for evidence of it. We can ask
+which methods are installed, and we can ask the same old
+function to walk the same old tree. Why bother doing both?
+
 ```lisp
 (remove-method *simplifier*
   (find-method *simplifier* nil

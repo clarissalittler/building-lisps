@@ -1,5 +1,15 @@
 # 6. The second form in the file
 
+Yesterday we managed to write an interpreter. Today I'd like
+to double a number. There's one small complication. I want
+to define `twice`, go away for a cup of coffee, and decide
+which number to double when I get back.
+
+We learned how to return a function from `labels`. But
+suppose I just type `(twice 21)` at the next prompt. Where
+would the evaluator find the name `twice`? The local function
+table we went to so much trouble to build is long gone.
+
 ```lisp
 (defun twice (x) (+ x x))
 (twice 21)

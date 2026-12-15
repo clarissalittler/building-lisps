@@ -1,6 +1,13 @@
 # 47. The missing message
 
-Look at this addition from the point of view of the evaluator.
+Let's compute the sum of the squares of 6 and 7. I want to
+split the work among three jobs, and I'd like the one doing
+the addition to know as little as possible about the other
+two. All it knows is that two numbers will arrive on a
+channel called `squared`.
+
+Here's its entire contribution. Look at it from the point
+of view of the evaluator.
 
 ```lisp
 (+ (receive 'squared) (receive 'squared))
@@ -10,10 +17,11 @@ While we're waiting for the second number, where is the first
 one? Who can get at it? What would have to happen for us to
 lose it?
 
-Let's give the addition two colleagues. One produces numbers
-and the other squares them. All three agree in advance that
-there will be two numbers. Predict which of the three tasks
-will finish last.
+Call the three jobs `source`, `square` and `sink`. The source
+knows the numbers, the middle job knows how to square one,
+and the sink does our addition. They all agree in advance
+that there will be two numbers. Predict which job will
+finish last.
 
 ```lisp
 ; task lab

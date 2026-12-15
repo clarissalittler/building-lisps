@@ -109,6 +109,11 @@ shows the queue before anyone runs.
 
 ## Lab · How cooperative?
 
+I've left two jobs ready to run. One changes a shared variable
+twice. The other would very much like to catch it between
+changes. Where in the first job could the scheduler possibly
+get control?
+
 ```lisp
 (let ((n 0))
   (schedule

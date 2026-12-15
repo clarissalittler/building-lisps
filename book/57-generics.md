@@ -99,6 +99,12 @@ in a rest list don't take part in dispatch.
 
 ## Lab · How many matches?
 
+A dispatcher that stops looking after the first match might
+print all our photographs correctly. How would we know it
+had thrown away any information? Let's ask for the matching
+methods themselves. An integer ought to qualify for the
+general method as well as the one written expressly for it.
+
 ```lisp
 (defmethod inspect-number (x) 'anything)
 (defmethod inspect-number ((x integer)) 'whole)

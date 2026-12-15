@@ -1,7 +1,15 @@
 # 29. One location, two functions
 
-Let's answer the question at the end of Chapter 27. Here is the
-[program](../examples/keep-up.lisp) we'll measure.
+We've worked out *which* bindings to take along. What exactly
+are we going to pack? Write 40 on each of two slips of paper.
+Give one to `up` and the other to `see`. Now ask `up` to add
+one and `see` to report the answer. We seem to have lost an
+update without losing a single variable.
+
+One slip of paper would have done nicely if both functions
+could reach it. That's what we'll arrange. Then we'll try the
+[experiment](../examples/keep-up.lisp) we promised ourselves
+in Chapter 27. Keep `up`, drop `see` and count what survives.
 
 ```lisp
 (let* ((n 40)
@@ -106,6 +114,11 @@ distance by one and apply `flat-index` in its parent. Compare with
 [lower-chunk](../src/conversion.lisp).
 
 ## When should we create the boxes?
+
+A box for a variable is easy to imagine once we know the
+initial value to put in it. What about the function bindings
+of `labels`? Try to pick which of these two functions to
+make first. Each wants something belonging to the other.
 
 ```lisp
 (labels ((even-step (n) (if (= n 0) t (odd-step (- n 1))))

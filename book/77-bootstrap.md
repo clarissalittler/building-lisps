@@ -1,8 +1,18 @@
 # 77. The second build
 
-All of them. That's a fairly short answer to a question that
-took us quite a while to ask. Let's see what evidence we'd
-accept for it.
+How many of its own definitions can our compiler compile?
+All of them. That's a fairly short answer to a question
+that took us quite a while to ask.
+
+Suppose I show you a stack of instructions and tell you it's
+a compiler. You'd be entitled to ask me to run it. Suppose
+I do, and it compiles `(+ 1 2)`. You might reasonably ask
+which compiler I ran. I have two of them lying about.
+
+Let's put the original one out of reach and ask the new
+one to build another copy of itself. Save the instructions
+from both builds. We'll want to compare them, and we'll
+want to run the programs they describe.
 
 ```sh
 sbcl --script tests/bootstrap-tests.lisp
@@ -57,6 +67,11 @@ before each test, we could have got the right answers
 every time and never once run the compiler we built.
 
 ## Run something whose answer we know
+
+Let's bring back the scorekeeper. This time we'll put the
+arithmetic in a named function and keep the scoring rule
+in a variable. On the way to 42 we have to get both lookups
+right. Follow `f` and `add-one` separately.
 
 ```lisp
 (defun add-one (x) (+ x 1))

@@ -126,6 +126,12 @@ can't think of a particularly good objection. For `if` I can.
 
 ## The failed experiment
 
+We already have a table of operations. If we could put `if` in
+it alongside `*`, we could leave the evaluator alone. Let's give
+it a function that uses the host's `if` to choose between two
+answers. Try to catch the instant at which it becomes too late
+to make that choice.
+
 Temporarily replace `(primitives)` in your lookup with
 the following expression. `acons` adds one binding to the front
 of the table, giving the name `if` to a function of three

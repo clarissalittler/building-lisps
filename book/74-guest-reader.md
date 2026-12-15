@@ -1,20 +1,14 @@
 # 74. Who read the reader?
 
-Open [scope.lisp](../examples/scope.lisp). You've probably seen
-this program often enough that you can say what happens without
-running it. Let's use it for something a little different.
+How much of Lisp did we have to write before we could write
+the rest in Lisp? We've now got enough to try the experiment
+on the implementation itself. We'll give the guest three
+jobs. Read the source files, make sense of the definitions
+in them and compile them into instructions our machine can
+run. The files we'll eventually give it are the ones in
+which we teach it to do those three jobs.
 
-```sh
-sbcl --script tools/bootstrap-run.lisp read examples/scope.lisp
-sbcl --script tools/bootstrap-run.lisp read examples/tower.lisp
-```
-
-Look at the extra pair of parentheses around each answer. Our
-reader returns a list of all the forms it found. It hasn't tried
-to evaluate the call to `f`, so it hasn't had to make up its mind
-about Lisp-1 and Lisp-2 yet.
-
-It's worth saying just how far back we're going. Our first
+Let's start where we did in Chapter 1. Our first
 reader was a Common Lisp program that used `char` to look
 at a string. We'd now like the program doing the reading
 to be one our own compiler can compile. We could start by
@@ -28,6 +22,24 @@ A list will do. Its car is the next character code, its
 cdr is the rest of the input, and we can collect the
 characters of a token as we go. For once, turning
 everything into a list is going to save us some work.
+
+Try the finished guest reader on [the scope experiment](../examples/scope.lisp)
+and on [the interpreter from Chapter 5](../examples/tower.lisp).
+The first ought to give us back a program we recognize. The
+second contains another program inside a quotation. How far
+inside that quotation should the reader go?
+
+```sh
+sbcl --script tools/bootstrap-run.lisp read examples/scope.lisp
+sbcl --script tools/bootstrap-run.lisp read examples/tower.lisp
+```
+
+Look at the extra pair of parentheses around each answer. Our
+reader returns a list of all the forms it found. It hasn't tried
+to evaluate the call to `f`, so it hasn't had to make up its mind
+about Lisp-1 and Lisp-2 yet. Find `(F 2)` in the second
+answer. The reader went all the way in. The quote will tell
+the evaluator where to stop.
 
 ## The first input is a list of numbers
 

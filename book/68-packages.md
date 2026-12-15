@@ -1,7 +1,20 @@
 # 68. Whose X is it?
 
-Here are two variables named `x`. Can we arrange for them to be
-different *before either of them has a binding*?
+We spent the last few chapters making sure an occurrence
+of a name found the right binding. Here's a question we
+were letting the host answer for us. When we looked up
+`x` in an association list, how did we recognize another
+occurrence of `x` in the first place?
+
+Suppose two authors each use the symbol `x` to label a
+column in a table. Neither has any intention of evaluating
+it. If I load both tables into the same Lisp, can I still
+tell which column belongs to which author?
+
+We'll give each author a package, `red` or `blue`. Both
+publish the name `x`. Read `red:x` as a request for the
+symbol that Red publishes under that name. The interesting
+case is the plain `x`, with no directions attached.
 
 ```lisp
 (defpackage :red (:use :cl) (:export :x))
@@ -15,12 +28,6 @@ different *before either of them has a binding*?
 Try that in `sbcl --script run.lisp repl`. Quoting both operands
 rules out a clever trick with environments. Even `quote` gets its
 argument after the reader has done its work.
-
-We spent the last few chapters making sure an occurrence
-of a name found the right binding. Here's a question we
-were letting the host answer for us. When we looked up
-`x` in an association list, how did we recognize another
-occurrence of `x` in the first place?
 
 Our lookup uses the identity of symbols. By the time it
 runs there's no string comparison left to do. In a small

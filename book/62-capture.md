@@ -1,9 +1,20 @@
 # 62. Whose name is it?
 
-I'd like to write a macro that adds 39 to an expression and
-then asks a function called `credit` to add one more. I
-have an expression whose value is 2. How many ways can I
-fail to get 42?
+When we left the macro writer in Chapter 8, a fresh name
+seemed to be a pretty satisfactory cure for accidental capture.
+It did keep our temporary variable out of the caller's way.
+What keeps the caller's local functions out of *our* way?
+
+Let's give the scorekeeper a bonus. The player has 2 points.
+The macro supplies 39 more and a helper called `credit` adds
+one. That's 42, provided we can agree on whose `credit` to
+call and where we left the 2.
+
+Start at the bottom of the example. The caller happens to
+keep the score in a variable named `tmp` and has a private
+version of `credit` that's considerably more generous than
+ours. We'll try three ways of writing the same macro. Follow
+one name at a time through the three expansions.
 
 ```lisp
 ; macro lab
@@ -111,6 +122,12 @@ implement a hygienic example in Chapter 63. We'll also see
 a case where we might **want** to capture a name.
 
 ## Lab · Name the binding on purpose
+
+Before declaring victory over capture, let's write a macro
+whose entire reason for existing is to let the caller use
+a name the macro supplies. Inside `with-it` I want `it` to
+mean the value I just computed. Outside, I'd like my own
+`it` back.
 
 ```lisp
 (defmacro with-it (value &body body)

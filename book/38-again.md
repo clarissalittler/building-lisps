@@ -3,6 +3,13 @@
 How many times can a function call return? I suggest we answer
 this empirically.
 
+We'll interrupt the construction of a three-element list
+right in the middle. On either side of the interruption we'll
+add one to the same counter. If we can come back to the middle
+again, will we get the old number on the left? Will we do the
+increment on the right again? Keep the rows we finish so we
+can tell those possibilities apart.
+
 ```lisp
 ; control lab rewind
 (let ((n 0) (again nil) (log nil))

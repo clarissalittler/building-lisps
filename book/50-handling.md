@@ -1,7 +1,15 @@
 # 50. Before and after cleanup
 
-A condition arises while a temporary binding is in force.
-Will the code that deals with the condition see that binding?
+Suppose a program has trouble reading a file. I'd like to look
+at the stream to find out how far it got. I'd also like to close
+the file before I ask you to choose another one. Those two
+jobs have to happen on opposite sides of the cleanup.
+
+Let's arrange to see the difference without opening a file.
+We'll bind `*phase*` to `inside` for as long as the file would
+have been open. A `handler-bind` function and a `handler-case`
+clause will each record what they see. Put the cleanup in
+the log too. Which entries do you expect on either side of it?
 
 ```lisp
 (defparameter *phase* 'outside)
@@ -104,6 +112,12 @@ The guest can neither guess the fresh key nor catch the
 transfer with a guest `catch`.
 
 ## Lab · Where does normal processing live?
+
+Suppose the computation succeeds and I make a mistake
+while processing its answers. Is that mistake still covered
+by the handler I installed for the computation? Give the
+processing code a deliberate error and put a second handler
+around the whole business so we can see who catches it.
 
 ```lisp
 (handler-case

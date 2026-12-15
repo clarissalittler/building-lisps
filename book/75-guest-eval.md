@@ -3,8 +3,15 @@
 In [Chapter 5](05-tower.md) we left ourselves a choice. We
 could let a lambda in the implementing language stand for a
 lambda in the language being implemented. Or we could keep
-the information we'd need to make a call. Take the second
-option this time.
+the information we'd need to make a call.
+
+This time I'd like to stop between making the function
+and calling it and be able to inspect everything we've kept.
+We'll take the second option.
+
+The guest reader gives us a list of forms. Take the first
+one. What will it take to get from that piece of data to
+the 42 we used to get in Chapter 4?
 
 ```lisp
 (let ((x 40))
@@ -38,10 +45,11 @@ primitive names can go through the machine's `apply`. For a card,
 bind the parameters and evaluate its body. Global recursive
 calls find the current function list.
 
-Now try the opening program of the book. A bare `(f 2)` asks for
-a function binding. We stored the card in a variable binding.
-We can still make that opening example fail, even though we've
-changed the language implementing the evaluator.
+Replace `(funcall f 2)` above with `(f 2)`. There's the same
+problem we had with the scorekeeper on the first page. The
+call asks for a function binding. We stored the card in a
+variable binding. We can still make that example fail, even
+though we've changed the language implementing the evaluator.
 
 Before going on, try a little substitution. Give the
 parameter `x` of a function the list `(+ 20 22)` as
@@ -91,6 +99,13 @@ give `(((+ X 6) 2) (NIL EXHAUSTED) (X 2))`. The `run` command
 checks both implementations, including the compiler we'll build next.
 
 ## Lab · Take a condition apart
+
+We've just given up the convenience of a dynamic budget.
+How much of the recovery machinery did we lose along with
+it? Let's send the little evaluator a report from the big
+one. We'll put everything we know about the failed rewrite
+into a list, the one representation both evaluators are
+particularly good at taking apart.
 
 ```lisp
 ; preload target/recover.lisp

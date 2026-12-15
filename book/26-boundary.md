@@ -1,5 +1,15 @@
 # 26. A quotation that outlives the reader
 
+Back in Chapter 1 we decided that the reader could borrow
+SBCL's conses. That decision has finally caught up with us.
+Suppose I put `'(a b c)` in the body of a function. The reader
+can build the list long before there's a guest heap to put
+it in. By the time I call the function, `car` expects a word
+that points into that heap.
+
+We know how to copy three pairs. The interesting question is
+what we should do on the *second* call.
+
 Try the following at the **host** REPL, in the `building-lisps`
 package. The two occurrences of `(letters)` call the same compiled
 function. How many times does the guest reader see `(a b c)`?
@@ -95,7 +105,12 @@ syntax for that graph.
 
 ## Going the other way
 
-At the host prompt run this experiment.
+Now I'm sitting at the host prompt with an answer from the
+guest. I'd like to keep it while I run another program on
+the very same heap. Let's insist on two things. The answer
+must still be there after the second program has run, and
+two ways of reaching the same pair must still reach the
+same pair.
 
 ```lisp
 (let ((answer (heap-source "(let ((x (list 42))) (cons x x))" *session*)))

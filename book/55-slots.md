@@ -4,6 +4,12 @@ I want a numbered ticket. Each time I ask for one, I want
 the next number. Occasionally I'll supply the number myself.
 Does that use up a number?
 
+We ran into much the same question at the ticket office in
+Chapter 7. There a default could see the earlier arguments
+of a call. Here the counter belongs to the person who *defined*
+the class. Watch for the distance between the place we first
+meet `counter` and the place where we finally need to add one.
+
 ```lisp
 (let ((counter 0))
   (defclass ticket ()

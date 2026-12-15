@@ -1,7 +1,19 @@
 # 76. Count in instructions, land in bytes
 
-Predict both branch targets. You may want to check how wide
-an instruction is in [Chapter 14](14-bytecode.md).
+The evaluator we just wrote can choose a branch of an `if`
+by looking at the value of its test. Our compiler has to
+write instructions for both branches, put them end to end
+and tell the machine how to get past one of them. We solved
+this problem once by going back and changing an instruction.
+This time we're writing the compiler in a Lisp that makes
+it particularly easy to stick lists together.
+
+Let's work backwards from a listing we'd be happy to produce.
+Give the true branch a single constant and the false branch
+a whole addition. Mark the first instruction of the addition
+and the first instruction *after* it. Those are the two
+addresses we'll need. Each instruction takes three bytes,
+as in [Chapter 14](14-bytecode.md).
 
 ```lisp
 (if nil 9 (+ 40 2))
@@ -66,6 +78,12 @@ in [compile-guest.lisp](../bootstrap/compile-guest.lisp).
 Why does every nested function start counting from zero again?
 
 ## Give every variable an address
+
+We can now say where to find a piece of code. Where will
+that code find its data? Let's give the two arms of an
+`if` a name in common, `x`, and give the addition a second
+name from one frame nearer. Can we settle both lookups
+before anybody has supplied a number?
 
 ```lisp
 (let ((x 40))

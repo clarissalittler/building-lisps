@@ -125,6 +125,13 @@ return addition without inadvertently calling it.
 
 ## Spend the last unit
 
+Now give the walker just one rewrite. By the time it tries to
+turn `(* 2 3)` into 6, it has already turned `(* 1 x)` into `x`.
+Somewhere a function is waiting to put the addition back
+together. In Chapter 13 we used a nonlocal exit to prevent
+that from happening. Here we get to decide whether to call
+that function at all.
+
 Open [tree-cps.lisp](../src/tree-cps.lisp). Read just `reduction`
 and `simplify-cps`. `reduction` supplies an answer and a flag
 saying whether this was a rewrite. Keep `spent` in a binding

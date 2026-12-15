@@ -14,6 +14,18 @@ We'll give each of those problems a little room. This chapter
 is about keeping the accounts. To begin with we'll dispense
 with the algebra and just spend some money.
 
+Suppose `spend` subtracts one from the budget. We could
+write `(spend budget)` and pass the result along to the
+next call. We'll do something very like that at
+the end of the book. But picture a tree walker that delegates
+to a dozen little functions, three of which sometimes spend a
+unit. We'd have to teach the nine intermediaries about budgets
+just so they could get the information to the other three.
+
+Let's try giving `spend` no arguments at all. I'll set aside
+three units for a small job in the middle of a larger one.
+Which account should the second call debit?
+
 ```lisp
 (defparameter *budget* 10)
 (defun spend () (setq *budget* (- *budget* 1)))
@@ -32,13 +44,6 @@ list of every function that might spend some of it.
 Rename every occurrence of `*budget*` to `budget`. Predict the new
 result. The stars are a very good convention. The interpreter has no
 opinion about them. It's `defparameter` that changes the binding rule.
-
-We could have written `(spend budget)` and passed the result
-along to the next call. We'll do something very like that at
-the end of the book. But picture a tree walker that delegates
-to a dozen little functions, three of which sometimes spend a
-unit. We'd have to teach the nine intermediaries about budgets
-just so they could get the information to the other three.
 
 The interesting call above is the second `(spend)`. The source
 of `spend` sits outside the `let`. The *call* sits inside.
@@ -131,6 +136,11 @@ can hide the marker just like any other binding. For a free declaration
 gives some particularly good tests for choosing between these two jobs.
 
 ## Lab · A subtle way to break let
+
+In Chapter 2 we kept the initializers of a `let` from
+seeing one another's bindings by handing each the same
+environment. We've acquired a second place to look for
+values since then. Does the old precaution still suffice?
 
 ```lisp
 (defparameter *amount* 10)

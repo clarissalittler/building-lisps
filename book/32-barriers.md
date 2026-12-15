@@ -88,6 +88,12 @@ way back.
 
 ## A binding we can take with us
 
+It would be a shame to give up whenever we see a temporary
+binding. Suppose I ask for a page printed in blue. The printer
+has to see blue while it works, and the next customer should
+get the usual black. Can we keep the choice of ink for exactly
+that long without keeping the whole call to `print-in`?
+
 ```lisp
 (defparameter *ink* 'black)
 (defun read-ink () *ink*)

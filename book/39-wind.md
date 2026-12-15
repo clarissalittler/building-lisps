@@ -5,7 +5,11 @@ You call it once. It finishes. Later you invoke a continuation
 captured halfway through the function. How often should it record
 your arrival?
 
-Try [this experiment](../examples/wind.lisp) on the CEK machine.
+In [this experiment](../examples/wind.lisp), read the three
+arguments of `dynamic-wind` as instructions for arriving,
+doing the work and leaving. We'll save a way back into the
+middle of the work. If a jump counts as an arrival, the log
+should contain two copies of `enter`. Try it on the CEK machine.
 
 ```lisp
 ; control lab wind
@@ -107,6 +111,11 @@ and `second`. On completion reinstall that exact path and pass
 `second` along. Now the original call to `note` can finish.
 
 ## Lab · Leave early
+
+We've come back in through a saved continuation. Let's go
+out through one. If we put the only call to the after
+procedure in the code for an ordinary return from the body,
+which entry will be missing from the log?
 
 ```lisp
 (let ((log nil))

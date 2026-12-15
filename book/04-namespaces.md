@@ -1,6 +1,25 @@
 # 4. A second place to look
 
-Run the same file twice.
+I have a fairly ordinary habit of calling a list `list`. Here's
+a program in which I'd like to use that name twice. The first
+`list` in the body should make a list. The second should give
+me the value to put in it.
+
+```lisp
+(let ((list 7)) (list list))
+; two => (7)
+```
+
+Try following this through Chapter 3's evaluator. The binding
+does its job rather thoroughly. It supplies 7 both times we
+ask for `list`, and very shortly we find ourselves trying to
+call 7.
+
+Common Lisp lets me use that variable name and still call
+the function. I'd like to know exactly what it costs to get
+that convenience. [Our scope experiment](../examples/scope.lisp)
+stores a function in `f` and calls it with `(f 2)`. Run it
+with yesterday's rules, `one`, and today's, `two`.
 
 ```sh
 sbcl --script run.lisp one < examples/scope.lisp
@@ -11,19 +30,6 @@ The second run reports an unbound `F`. The file contains a `let` binding
 for `f`, in plain sight. In fact, if you look up that variable, you'll
 find a perfectly good closure. The failing lookup asked a different
 question.
-
-Why go to the trouble of breaking a program that worked? Try
-writing `(let ((list 7)) (list list))` in yesterday's Lisp.
-The binding does its job rather thoroughly. It supplies 7 both
-times we ask for `list`, and very shortly we find ourselves
-trying to call 7. In Common Lisp I can use `list` for the thing
-I'm working on and still be perfectly free to call `list`.
-I'd like to know exactly what it costs to get that convenience.
-
-```lisp
-(let ((list 7)) (list list))
-; two => (7)
-```
 
 To see both kinds of binding being made, we'll use `flet`.
 Read it for now as the counterpart of `let` that gives local
@@ -112,6 +118,20 @@ evaluate the first argument to `list`. Once we have the object, the
 work is almost done. Install `invoke` itself in the global function
 table under `funcall`. A call to `funcall` will enter `invoke` once
 to call the primitive and again to call its first argument.
+
+Go back to the scorekeeper. Leave the `let` alone and change
+just the call.
+
+```lisp
+(let ((f (lambda (x) (+ x 1))))
+  (funcall f 41))
+; two => 42
+```
+
+This time the operator rule looks up `funcall` in `funcs`.
+By the time we get to `f` we're evaluating an argument, so we
+look in `vars`. Try removing `funcall`. Can you stop in your
+evaluator at the point where it asks the wrong table for `f`?
 
 ```lisp
 (funcall #'funcall #'+ 19 23)

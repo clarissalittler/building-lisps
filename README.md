@@ -4,40 +4,95 @@
 
 [Read the interactive edition](https://clarissalittler.github.io/building-lisps/) · [Start Chapter 1](book/01-reader.md) · [Get the code](https://github.com/clarissalittler/building-lisps)
 
-Here is a program that ought to give us a nice, uneventful 42.
+How much of Lisp do you have to write before you can write the rest
+in Lisp?
+
+I'd like to find out by doing it. We'll start with a string of
+characters, `"(+ 1 2)"`, and see how much work it takes to get a 3
+out of it. Once we can do arithmetic we'll give names to numbers,
+then to functions. Eventually we'll have enough of Common Lisp to
+write a program that takes other Lisp programs apart, does some of
+their arithmetic for them and puts them back together again.
+
+There's a small difficulty with this plan. We're going to write
+the whole thing in Common Lisp. I already have a perfectly good
+Lisp on my machine, and it's quite willing to add 1 and 2 for me.
+How will I know when I've written a Lisp of my own?
+
+## A small liberty we'll take with function calls
+
+Suppose I'm keeping score. Most of the time I want to add a point.
+Occasionally I discover that I've been too generous and need to
+take one back. Here's how I'd add a point to a score of 41.
+
+```lisp
+(let ((score 41))
+  (+ score 1))
+```
+
+The `let` gives the number a local name. If the score changes,
+I can supply a different number and leave the arithmetic alone.
+I'd like to be able to vary the scoring rule just as easily.
+Can I give the *operation* a local name and leave the score alone?
+
+First I need something I can give a name to. Take `(+ 41 1)`,
+put an `x` where the score goes and say that whoever calls this
+function will supply the `x`.
+
+```lisp
+(lambda (x) (+ x 1))
+```
+
+This gives me a function. The addition can wait until I have a
+score. I'll call the function `f` for now. Here's the program
+I'd like to be able to write.
 
 ```lisp
 (let ((f (lambda (x) (+ x 1))))
   (f 41))
 ```
 
-It does in Chapter 3. In Chapter 4 we put quite a bit of work into making
-it fail. By then we'll be able to say exactly which lookup failed, and
-why replacing `(f 41)` with `(funcall f 41)` repairs it.
+The Lisp we'll write in [Chapter 3](book/03-closures.md) gives us
+42. Change `+` to `-` in the scoring rule and the very same call
+gives us 40.
 
-There's a small oddity about writing a Lisp in Lisp. I can show
-you `(+ 20 22)` and, unless I tell you where I typed it, you won't
-know whether it's a piece of our implementation or an example for
-that implementation to run. When the two Lisps give the same
-answer, it can be quite hard to tell who's doing the work.
+In Common Lisp, though, `(f 41)` asks for a function *named* `f`.
+All our `let` did was give a *variable* named `f` a value. Unless
+somebody has separately defined a function named `f`, the call fails.
+Here's how to ask Common Lisp to call the value of the variable.
 
-So we'll spend a fair amount of time making them disagree.
-We'll let a function call work that Common Lisp would reject.
-We'll run a program that makes 1,300 allocations on a machine with
-room for 30 objects. And we'll stop in the middle of a calculation,
-finish it, and then finish it again with a different answer.
-Each experiment gives us a way to see a decision we might otherwise
-have left to the Lisp running underneath us.
+```lisp
+(let ((f (lambda (x) (+ x 1))))
+  (funcall f 41))
+```
 
-You'll need some experience programming and enough Common Lisp to read a
-`defun`. If you've never written a reader or interpreter, start at the beginning.
-If you have, try the last lab first and see how many environments you can
-account for on paper.
+Now we've got a way to tell who's doing the work. If we can make
+`(f 41)` succeed in a Lisp written in Common Lisp, somewhere in our
+code we must have made a decision about where to look for `f`.
+In [Chapter 4](book/04-namespaces.md) we'll find a reason to change
+our minds about that decision. You'll be able to point to the line
+you changed.
 
-By [the second build](book/77-bootstrap.md), the reader, evaluator
-and compiler can read and compile their own definitions. Go back and
-try changing that first lookup again. This time you'll have to decide
-which generation of the compiler gets the new rule.
+We'll call the Common Lisp running on our machines the *host* and
+each Lisp we build with it a *guest*. We'll gradually give the guest
+more of the work. By [the second build](book/77-bootstrap.md) we'll
+be able to change the rule for looking up `f` in a compiler written
+in the very language it compiles.
+
+## Where to begin
+
+I assume you've done some programming and can follow a Common Lisp
+`defun`. We'll write our first reader and evaluator together. To work
+along, you'll need Steel Bank Common Lisp (SBCL), a text editor and
+[a copy of the code](https://github.com/clarissalittler/building-lisps).
+You can start with just those. No Quicklisp or ASDF setup is required.
+
+Before either Lisp can look up `f`, it has to pick `(f 41)`
+apart into a name and a number. We'll need much the same trick
+just to get a calculator to pick `(+ 1 2)` apart into a name and
+*two* numbers. Let's start with the calculator.
+
+[Begin Chapter 1 · The pair hiding in the punctuation](book/01-reader.md)
 
 ## Find your way around
 
@@ -56,27 +111,6 @@ first. A `; preload` line asks the test harness to load the named file.
 At a guest REPL, start with that file on the command line. Shell commands
 run from the repository root. The [workbench](workbench.lisp) lets you
 substitute your own code for a single stage.
-
-## First sitting
-
-Use SBCL for the interpreters. The foreign call in Chapter 73 uses the system C library and a 32-bit C `int`.
-No Quicklisp, ASDF setup or editor integration is required.
-
-```sh
-sbcl --script run.lisp read "(a b . c)"
-sbcl --script run.lisp calc "(if nil missing (+ 19 23))"
-sbcl --script run.lisp one < examples/scope.lisp
-sbcl --script run.lisp two < examples/tower.lisp
-sbcl --script tests/check.lisp
-```
-
-For the complete check, run `make test`. Run `make book` to create
-`build/building-lisps.html` with the sources and interactive recordings.
-The book builder also needs Python 3 and `markdown-it-py`.
-
-For a **host** REPL, start `sbcl --load load.lisp` and evaluate `(in-package :building-lisps)`.
-Try `(lisp-2 (read-one "(funcall #'+ 19 23)"))`. Use `read-one` consistently.
-A name you type at the host REPL may belong to a different package.
 
 ## Part I · What does a name mean?
 
@@ -364,6 +398,29 @@ sbcl --script tests/bootstrap-tests.lisp
 The [runner](tools/bootstrap-run.lisp) also accepts `expand` and `dis`.
 With no paths, it reads standard input. The rebuilt language is the
 smaller Lisp-2 described in [Chapter 77](book/77-bootstrap.md).
+
+## Run the worked versions
+
+The first four commands try the reader, the calculator and the two
+rules for function calls from Part I. The last runs the reference
+checks. Run each from the directory containing `run.lisp`.
+
+```sh
+sbcl --script run.lisp read "(a b . c)"
+sbcl --script run.lisp calc "(if nil missing (+ 19 23))"
+sbcl --script run.lisp one < examples/scope.lisp
+sbcl --script run.lisp two < examples/tower.lisp
+sbcl --script tests/check.lisp
+```
+
+For the complete check, run `make test`. Run `make book` to create
+`build/building-lisps.html` with the sources and interactive recordings.
+The book builder also needs Python 3 and `markdown-it-py`. The foreign call in Chapter 73 uses the
+system C library and a 32-bit C `int`.
+
+For a **host** REPL, start `sbcl --load load.lisp` and evaluate `(in-package :building-lisps)`.
+Try `(lisp-2 (read-one "(funcall #'+ 19 23)"))`. Use `read-one` consistently.
+A name you type at the host REPL may belong to a different package.
 
 ## Try the Common Lisp subset
 

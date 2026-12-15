@@ -118,6 +118,12 @@ An unsuccessful definition should leave the table alone.
 
 ## Lab · A diamond
 
+Suppose both parents got their margin from the same ancestor
+and only the second parent bothered to change it. If we ask
+the first parent for its answer, will we ever notice the
+change? Draw both routes back to `root` before looking at the
+precedence list.
+
 ```lisp
 (defclass root () ((n :initform 1 :reader root-n)))
 (defclass left-arm (root) ())

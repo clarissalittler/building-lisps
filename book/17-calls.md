@@ -1,5 +1,27 @@
 # 17. What a call costs
 
+I'd like to call a function with 40 and have its second argument
+default to two more than the first. Call the parameters `x` and
+`y`. The default for `y` will be `(+ x 2)`.
+
+Who should supply the 42? It might seem natural to make the
+caller add the missing argument. But consider a call made with
+`funcall`. The compiler could be looking at a variable whose
+value will be one of a dozen functions. Each function could have
+an entirely different notion of what a nice default would be.
+
+Even if we knew which function we were calling, the `x` in the
+default belongs to the new invocation. We want the same lexical
+bindings when evaluating `(+ x 2)` as we'll have at the start of
+the body, apart from those we haven't made yet. So we'll put a
+short program at the entrance to the function. Every caller,
+however it found us, will end up running it. This little program
+is called the *prologue*.
+
+Let's step through one. Watch for the moment when the machine
+can tell the difference between leaving out an argument and
+giving it a value of `nil`.
+
 ```lisp
 ; step
 ((lambda (x &optional (y (+ x 2) supplied))
@@ -16,20 +38,6 @@ has given the default expression an address inside the procedure.
 Try supplying an explicit `nil` for `y`. Run the modified expression
 with `run.lisp trace`. The argument list just before `PRESENT` is now
 `(NIL)`. The default code is still in the chunk. We jump right over it.
-
-Who should supply that 42? It might seem natural to make the
-caller add the missing argument. But consider a call made with
-`funcall`. The compiler could be looking at a variable whose
-value will be one of a dozen functions. Each function could have
-an entirely different notion of what a nice default would be.
-
-Even if we knew which function we were calling, the `x` in the
-default belongs to the new invocation. We want the same lexical
-bindings when evaluating `(+ x 2)` as we'll have at the start of
-the body, apart from those we haven't made yet. So we'll put a
-short program at the entrance to the function. Every caller,
-however it found us, will end up running it. This little program
-is called the *prologue*.
 
 ## Compile the calling convention
 
@@ -98,6 +106,11 @@ Check this last rule with `(list (values 1 2) (values 3 4))`.
 
 ## Bindings that follow a call
 
+In Chapter 10 we could give a computation a temporary budget.
+What if it hands us two answers? On the way out we have to
+undo the temporary binding without disturbing either answer.
+Let's watch that happen with one special variable, `x`.
+
 ```lisp
 ; step
 (let ((x 2))
@@ -126,12 +139,18 @@ An assignment to a shared cell still persists.
 
 ## Lab · Thirty thousand unfinished additions
 
+If a guest call still secretly made a recursive call to the
+host evaluator, how far down could we get before the host
+stack gave us away? We'll leave a little arithmetic pending
+at every level so there's no question of simply forgetting
+the callers. Try the command with 3 before you try 30000.
+
 ```sh
 sbcl --script run.lisp vm '(labels ((down (n)
   (if (= n 0) 0 (+ 1 (down (- n 1)))))) (down 30000))'
 ```
 
-Run a trace with 3 before trying 30000. At the base case each
+Use `trace` in place of `vm` for the short run. At the base case each
 suspended caller is waiting to add 1. This is deliberately a non-tail
 call. A host loop can perform all the guest calls because their saved
 registers live in ordinary data structures.

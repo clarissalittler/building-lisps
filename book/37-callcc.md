@@ -96,7 +96,11 @@ original Chapter 3 evaluator didn't have.
 
 ## Lab · Go somewhere other than the exit
 
-Here the saved continuation expects a procedure.
+Our first example let us get out of a multiplication. It
+would be easy to conclude that we've spent two chapters
+implementing `return-from` again. Try capturing a continuation
+while the evaluator is deciding *which function to call*.
+What would you have to hand it to get an addition?
 
 ```lisp
 ((call/cc (lambda (choose) (choose +))) 20 22)

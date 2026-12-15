@@ -1,6 +1,15 @@
 # 28. A variable nobody reads
 
-Here's a rather roundabout way of adding one to 41.
+We left `up` keeping an entire frame alive just to get at `n`.
+I'd like the compiler to make a shopping list for each function.
+When we build a closure, we'll give it just the bindings on its
+list. If we get the list right, keeping `up` need no longer
+keep `see`.
+
+Here's a plausible first attempt. Look through the instructions
+for a function and write down every variable it reads from an
+enclosing frame. Try that rule on `make-adder` below. Be rather
+strict about which function each instruction belongs to.
 
 ```lisp
 (let ((x 41))

@@ -110,6 +110,12 @@ the number of captured frames each time we invoke the segment.
 
 ## Lab · Why save the marker?
 
+We saved a piece of a computation by cutting it off at a
+marker. It seems wasteful to put a fresh marker around that
+piece every time we use it. Here's how to find out what the
+extra marker buys us. Arrange for the saved computation to
+do a second `shift`. Which addition is it allowed to discard?
+
 ```lisp
 (reset
   (lambda ()

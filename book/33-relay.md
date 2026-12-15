@@ -1,6 +1,13 @@
 # 33. A hundred thousand handoffs
 
-Start by running the [relay](../examples/relay.lisp) twice.
+A compiler could do very well on our countdown by spotting
+a call to the procedure it's compiling and jumping back to
+the beginning. How would we catch it taking that shortcut?
+
+Let's put two procedures in the race and pass the remaining
+distance from one to the other. Give them 24 places on the
+heap for the whole [relay](../examples/relay.lisp). Run the
+ordinary machine first, then the one with our compiler passes.
 
 ```sh
 sbcl --script run.lisp heap copy 24 < examples/relay.lisp
@@ -81,6 +88,14 @@ list of every number it has seen. Would you expect it to fit in
 eight positions?
 
 ## Compare like with like
+
+The relay tells us that the changes taken together were
+enough. It leaves us with a small accounting problem.
+Which change got rid of a closure? Which one let us forget
+a caller? We've kept a small program for each question.
+Read down the column for allocations first. Then do the
+same for the peak depth of the control stack. Do the two
+numbers start to fall at the same point?
 
 ```sh
 sbcl --script tools/compare.lisp examples/keep-up.lisp examples/direct.lisp examples/tail-lab.lisp examples/pending.lisp
