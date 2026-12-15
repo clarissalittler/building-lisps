@@ -1,0 +1,5 @@
+(labels ((even-step (n)
+           (if (= n 0) t (odd-step (- n 1))))
+         (odd-step (n)
+           (if (= n 0) nil (even-step (- n 1)))))
+  (list (even-step 10) (odd-step 10) (odd-step 7)))

@@ -1,0 +1,81 @@
+# 74. Who read the reader?
+
+Open [scope.lisp](../examples/scope.lisp). You've probably seen
+this program often enough that you can say what happens without
+running it. Let's use it for something a little different.
+
+```sh
+sbcl --script tools/bootstrap-run.lisp read examples/scope.lisp
+sbcl --script tools/bootstrap-run.lisp read examples/tower.lisp
+```
+
+Look at the extra pair of parentheses around each answer. Our
+reader returns a list of all the forms it found. It hasn't tried
+to evaluate the call to `f`, so it hasn't had to make up its mind
+about Lisp-1 and Lisp-2 yet.
+
+## The first input is a list of numbers
+
+Start with the input `(x 12)`. The host hands the new reader
+`(40 120 32 49 50 41)`. You can see the entire conversion in
+`boot-read` in [bootstrap.lisp](../src/bootstrap.lisp). From this
+point until we return the forms, the code doing the work is
+[read-guest.lisp](../bootstrap/read-guest.lisp), running on our
+bounded machine.
+
+We need two results from reading one datum, and I'd rather not
+implement multiple values in the compiler just yet. Return a pair
+whose car is the datum and whose cdr is the unread suffix. Trace
+`b-items`, starting just after the opening parenthesis.
+
+| Action | Accumulated items, backwards | Unread input |
+| --- | --- | --- |
+| Enter | `()` | `(120 32 49 50 41)` |
+| Scan X | `(X)` | `(32 49 50 41)` |
+| Skip and read 12 | `(12 X)` | `(41)` |
+| Consume the close and reverse | Return `((X 12))` | `()` |
+
+Pause on that last line. The pair `(cons '(x 12) nil)` prints
+exactly like a list containing one form. Add a second form so you
+can see the difference between the two contracts.
+
+```lisp
+(x 12) nil -17 +8 'foo
+; guest-read => ((X 12) NIL -17 8 (QUOTE FOO))
+```
+
+Write `b-scan` before `b-datum`. Stop at a delimiter without
+consuming it. Accumulate digits by multiplying the number so far
+by ten, then adding the difference between the next code and 48.
+The token `-` needs a second character before it can possibly be
+a signed numeral. The empty input and a datum whose value is
+`nil` also need different treatment. Which one has no result pair?
+
+The host service `intern-codes` receives one complete spelling.
+It maps codes to characters, folds case and interns the name in
+the original guest table. No package directives here. Write an
+association-list lookup that returns the **entry** on success.
+This is the old distinction between finding a binding to `nil`
+and finding nothing.
+
+```lisp
+(let ((foo 40))
+  (let ((FOO nil) (y foo))
+    (list (eq 'Foo 'foo) foo y)))
+; guest-eval => (T NIL 40)
+```
+
+## Lab · Read a reader
+
+Run the command above on `bootstrap/read-guest.lisp`. Can it
+recognize every token used to define itself? Try the same thing
+with [the library](../lib/base.lisp). Follow `b-backquote` and
+`b-template` on the first macro. The fresh comma and splice
+markers disappear before we return the result.
+
+We've dodged a question. A program had to be running to do that
+reading. For the moment `boot-seed` loads these files with our
+previous reader and compiler. Circle that call. In Chapter 77
+we'll arrange for it to be unavailable during the rebuild.
+
+[Next · An evaluator in the guest](75-guest-eval.md) · [Contents](../README.md)

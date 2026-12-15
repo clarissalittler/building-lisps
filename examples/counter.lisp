@@ -1,0 +1,10 @@
+(let ((make-counter
+        (lambda (n)
+          (list (lambda () (setq n (+ n 1)))
+                (lambda () n)))))
+  (let ((a (funcall make-counter 10))
+        (b (funcall make-counter 20)))
+    (list (funcall (car a))
+          (funcall (car a))
+          (funcall (car (cdr a)))
+          (funcall (car (cdr b))))))

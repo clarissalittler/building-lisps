@@ -1,0 +1,115 @@
+# 50. Before and after cleanup
+
+A condition arises while a temporary binding is in force.
+Will the code that deals with the condition see that binding?
+
+```lisp
+(defparameter *phase* 'outside)
+(let ((log nil))
+  (handler-case
+      (handler-bind
+          ((error (lambda (c)
+                    (when (typep c 'error)
+                      (setq log (cons *phase* log))))))
+        (let ((*phase* 'inside))
+          (unwind-protect (error 'error)
+            (setq log (cons 'cleanup log)))))
+    (error () (setq log (cons *phase* log))))
+  log)
+; conditions => (OUTSIDE CLEANUP INSIDE)
+```
+
+Read the log backwards again. The answer depends on which
+of two perfectly reasonable things we mean by *deals with*.
+
+1. The function installed by `handler-bind` sees `inside`.
+   We're still in the call to `error`. That handler returns.
+2. The handler installed by `handler-case` elects to leave.
+   On the way out we run the cleanup.
+3. The **body of the clause** sees `outside`. We've already
+   left the `let` that established the inner binding.
+
+Where in that sequence could we inspect a stream that the
+cleanup was about to close?
+
+## Write the transfer by hand
+
+A `handler-bind` function can leave just as well as it can
+return. Give it a lexical destination outside the protected
+form and pass the condition to that destination.
+
+```lisp
+(defparameter *phase* 'outside)
+(let ((problem
+        (block escape
+          (handler-bind ((error (lambda (c) (return-from escape c))))
+            (let ((*phase* 'inside))
+              (error 'error))))))
+  (list *phase* (typep problem 'error)))
+; conditions => (OUTSIDE T)
+```
+
+There is a trap in generalizing this code. Suppose the
+protected expression were to return a condition as an
+ordinary value. How would we tell which route it took?
+
+```lisp
+(handler-case (typep (make-condition 'error) 'error)
+  (error () 'caught)
+  (:no-error (answer) (list 'returned answer)))
+; conditions => (RETURNED T)
+```
+
+Try returning the object directly and moving the `typep`
+test into the `:no-error` clause. The outcome should be
+the same. Creating an error object has no control effect.
+
+## Two routes out
+
+Open [call-case](../src/conditions.lisp). The code below
+is host Common Lisp. Trace it first with a `body` that
+returns two values, then with a `body` that throws a
+procedure of no arguments to `key`.
+
+```lisp
+(defun call-case (body)
+  (let ((key (gensym)))
+    (funcall (catch key (return-from call-case (funcall body key))))))
+```
+
+An ordinary return leaves `call-case` immediately, carrying
+all the values with it. On the other route the `catch`
+returns a procedure. By the time we call it, the dynamic
+bindings made inside `body` have been undone.
+
+In `deferred-handler` close that procedure over the
+condition, the selected clause and the lexical environment
+of the `handler-case`. Calling the procedure binds the
+clause variable, if present, and evaluates the forms.
+The guest can neither guess the fresh key nor catch the
+transfer with a guest `catch`.
+
+## Lab · Where does normal processing live?
+
+```lisp
+(handler-case
+    (handler-case (values 19 23)
+      (error () 'inner)
+      (:no-error (x y)
+        (if (= (+ x y) 42) (error 'error))))
+  (error () 'outer))
+; conditions => OUTER
+```
+
+For the [normal-return clause](https://www.lispworks.com/documentation/HyperSpec/Body/m_hand_1.htm)
+we have to remember all the values, leave the handler group
+and *then* bind the parameters. Move that call inside the
+dynamic binding in `eval-handler-case`. What happens to
+this example? Put it back and try an expression that
+returns zero values.
+
+We can now inspect the exhausted budget and we can leave the
+simplifier. What we still need is a way for the simplifier
+to tell us exactly which repairs it knows how to make.
+
+[Next · An offer with a lifetime](51-restarts.md)

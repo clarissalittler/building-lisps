@@ -1,0 +1,137 @@
+# 7. Did you mean nil?
+
+```lisp
+(defun take-ticket (n &optional (colour 'blue supplied))
+  (list n colour supplied))
+(list (take-ticket 1) (take-ticket 2 nil) (take-ticket 3 'blue))
+; cl => ((1 BLUE NIL) (2 NIL T) (3 BLUE T))
+```
+
+Look just at the colours on tickets 1 and 3. You can't reconstruct
+the third column from them. By the time you've assigned a value to a
+parameter, you may have thrown away information the program needs.
+
+The old `extend` checked two lengths and zipped two lists. We still
+use it for local function names. Calling a procedure now involves a
+small program of its own.
+
+## Compile the parameter list once
+
+Take a sheet of paper and divide it into required parameters, optional
+parameters and a space for a single rest name. Sort the following
+lambda list into those groups.
+
+```lisp
+(a &optional (b (+ a 1) got-b) (c (list b got-b)) &rest others)
+```
+
+The optional entries should be `(B (+ A 1) GOT-B)` and
+`(C (LIST B GOT-B) NIL)`. Save those expressions as data. You can't
+possibly evaluate the first default while you're defining the function.
+You haven't even met `a`.
+
+Implement `parse-parameters` as a walk that starts in required mode.
+`&optional` switches mode. `&rest` consumes one name and ends the
+list. Normalize a bare optional name `x` to `(x nil nil)`. Reject
+repeated names, including a supplied-p name used again as an ordinary
+parameter. Try `(a &rest)` and `(a &optional (b 0 a))` before
+comparing with [arguments.lisp](../src/arguments.lisp).
+
+The parsed shape belongs to the procedure. The changing list of
+arguments belongs to one call.
+
+## Run that little program
+
+For each required parameter, complain if the argument list is empty.
+Otherwise pop a value and bind it. For each optional entry, work out
+whether there is a cons left. Here is the part worth getting exactly
+right. `add` extends the current scope and makes that extension visible
+to subsequent defaults.
+
+```lisp
+(let ((present (consp args)))
+  (add name (if present (pop args) (interpret default scope)))
+  (when flag (add flag present)))
+```
+
+Testing `(car args)` would confuse `(nil)` with `()`. Testing
+`(consp args)` after the pop would claim that the last argument
+wasn't supplied. Finish by binding the rest name to the remaining
+list, or rejecting leftover arguments when there's no rest name.
+
+```lisp
+(defun report (a &optional (b (+ a 1) got-b)
+                          (c (list b got-b)) &rest others)
+  (list a b c others))
+(list (report 4) (report 4 nil) (report 4 5 6 7 8))
+; cl => ((4 5 (5 NIL) NIL) (4 NIL (NIL T) NIL) (4 5 6 (7 8)))
+```
+
+Walk through the second call. The default for `b` never runs. The
+default for `c` sees both the explicit `nil` and the true supplied-p
+flag. If you computed all defaults in the saved definition scope, this
+would be a rather brief experiment.
+
+## Force the mistake to be observable
+
+```lisp
+(let ((calls 0))
+  (flet ((probe (&optional (x (setq calls (+ calls 1)) given))
+           (list x given calls)))
+    (list (probe nil) (probe) (probe 9))))
+; cl => ((NIL T 0) (1 NIL 1) (9 T 1))
+```
+
+Change your binder so it computes the default before checking
+`present`. The explicit arguments still have the right values. Only
+the counter gives you away. Use the [ordinary lambda list rules](https://www.lispworks.com/documentation/HyperSpec/Body/03_da.htm)
+to design a fourth call where a default itself returns a function.
+
+## Who evaluates the arguments to apply?
+
+```lisp
+(defun pack (a b &rest tail) (list a b tail))
+(apply #'pack 'first '(second (+ 19 23) last))
+; cl => (FIRST SECOND ((+ 19 23) LAST))
+```
+
+The third element of the result still contains a little addition
+problem. A tempting implementation builds a new call form and gives it
+back to `interpret`. Try that on paper. Even `FIRST` will become an
+unbound variable.
+
+`apply` receives a function designator followed by values. Split the
+last list off the argument sequence, append it to the preceding values
+and give the result directly to `invoke`. The host `apply` in
+`apply-guest` spreads arguments for our own dispatcher. It can't
+call a guest procedure record itself. Compare [the standard apply operation](https://www.lispworks.com/documentation/HyperSpec/Body/f_apply.htm).
+
+## Lab · A scope in the middle
+
+Finish the Chapter 2 `let*` exercise, this time with multiple body
+forms and bare bindings. Support multiple pairs in `setq` too. Each
+assignment must be visible when you evaluate the next right-hand side.
+
+```lisp
+(let* ((x 40)
+       (old (lambda () x))
+       (x 1)
+       y)
+  (setq x (+ x 1) y (+ x (funcall old)))
+  (list (funcall old) x y))
+; cl => (40 2 42)
+```
+
+If `old` sees 2, inspect the thing you saved in the closure. Imagine
+a single scope object whose variable list you keep replacing as each
+binding comes in. A closure with a pointer to that object can see names
+introduced *after* the closure was created.
+
+The [worked implementation](../src/state.lisp) copies a small scope
+header for each binding. It shares the old pairs. This gives us both
+properties we need. Later shadowing is invisible to an earlier closure,
+and assignment to an existing shared cell remains visible. Try moving
+`old` below the second binding of `x`. The last list should become
+`(2 2 4)`.
+
+[Next · Giving the evaluator another form](08-macros.md)

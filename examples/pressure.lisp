@@ -1,0 +1,13 @@
+;; Keep two closures alive across a large number of short-lived calls.
+(let ((n 40))
+  (let ((up (lambda () (setq n (+ n 1))))
+        (see (lambda () n)))
+    (labels ((churn (depth)
+               (if (= depth 0)
+                   (list 1 2 3)
+                   (progn (churn (- depth 1))
+                          (churn (- depth 1))))))
+      (funcall up)
+      (churn 8)
+      (funcall up)
+      (funcall see))))

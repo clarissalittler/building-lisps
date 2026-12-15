@@ -1,0 +1,182 @@
+# 3. What survives a function call?
+
+Our calculator can already pass an integer as an argument. Find the line
+that prevents it from passing addition.
+
+```lisp
+(let ((f +))
+  (f 20 22))
+; one => 42
+```
+
+There are two problems. Bare `+` asks for a variable, and the initial
+variable environment is empty. If we fix that, `(f 20 22)` still looks up
+`f` in a freshly minted primitive table. We have, more or less by
+accident, given our calculator two namespaces.
+
+## Remove a distinction
+
+Copy [calc.lisp](../src/calc.lisp) into your work file, renaming
+`calculate` to `my-one` throughout. Give `env` the default value
+`(primitives)`. Change the ordinary call to
+`(apply (ev op) (mapcar #'ev args))`. Leave the special cases alone.
+
+You now have a *Lisp-1* in the sense in which we'll use the term.
+One environment supplies both the value of a variable and the function
+to call when that variable appears in operator position. Moreover,
+we've chosen to allow any expression there.
+
+```lisp
+((if (< 1 2) + -) 20 22)
+; one => 42
+```
+
+Try `(let ((+ *)) (+ 6 7))`. Then try binding `if` to multiplication.
+The `case` in your evaluator still intercepts a list that starts with
+`if`. In this language special syntax has priority. Counting namespaces
+doesn't settle every question about the treatment of names.
+
+## Make a function
+
+Suppose evaluating `(lambda (y) (+ x y))` returned the list
+`((Y) (+ X Y))`. It records what we need to bind and what we need to do.
+Run this experiment on paper using just those two fields.
+
+```lisp
+(let ((x 40))
+  (let ((f (lambda (y) (+ x y))))
+    (let ((x 100))
+      (f 2))))
+; one => 42
+```
+
+When you finally need a value for `x`, which environment do you have
+handy? The one containing 100. If you use it, you get 102. If you want
+the occurrence of `x` to refer to the binding that encloses the source
+of the lambda, you need to remember something when you encounter it.
+
+Use the supplied `closure` structure in [one.lisp](../src/one.lisp).
+The constructor is `(close-over params body env)`. The optional fourth
+field can wait. Store `body` as a list of forms, even when there's only
+one. Construct the closure without evaluating any of them.
+
+```lisp
+(lambda (destructuring-bind (params &rest body) args
+          (close-over params body env)))
+```
+
+This is another clause in the evaluator's `case`. It returns a record.
+A host `apply` has no idea how to call one. Replace the ordinary call
+case with two steps. First evaluate the operator and arguments in the
+caller's environment. Then decide how to apply the result.
+
+```lisp
+(let ((fn (ev op))
+      (values (mapcar #'ev args)))
+  (etypecase fn
+    (function (apply fn values))
+    (closure
+     (let ((inner (extend (closure-params fn) values (closure-vars fn))))
+       (sequence-value (closure-body fn)
+                       (lambda (x) (my-one x inner)))))))
+```
+
+`extend` checks the arity before pairing names with arguments. If you
+use a loop that stops at the end of the shorter list, a missing argument
+might silently pick up an outer binding of the same name. Try
+`(let ((x 99)) ((lambda (x) x)))`. Demand an error.
+
+### Trace the two environments
+
+Here are the bindings that matter for [the scope experiment](../examples/scope.lisp).
+Arrows point toward older environments. `F` is the closure record.
+
+```text
+E0  primitives
+E1  x = 40  ──▶ E0            F = ((y), ((+ x y)), E1)
+E2  f = F   ──▶ E1
+E3  x = 100 ──▶ E2            evaluate f and 2 here
+E4  y = 2   ──▶ E1            evaluate (+ x y) here
+```
+
+**Make the bug happen.** Substitute `env` for `(closure-vars fn)`.
+Run the scope experiment again. Now `E4` points at `E3`. The resulting
+102 is a small example of dynamic scope. Try a version where the
+function outlives the call that created it.
+
+```lisp
+(let ((add40 ((lambda (x) (lambda (y) (+ x y))) 40)))
+  (add40 2))
+; one => 42
+```
+
+With your change, the interesting symptom here is an unbound variable.
+No caller has an `x`. Restore the saved environment before continuing.
+
+## What exactly did we save?
+
+So far a clever implementation could have looked up all the free
+variables when it made the closure and saved a copy of each value.
+Let's give that implementation a problem.
+
+Extend `let` to accept a list of body forms. Run them with
+`sequence-value` in the extended environment, returning the last result
+or `nil` for an empty body. Add `progn` using the same helper in the
+current environment. Finally add a one-pair version of `setq`.
+
+```lisp
+(setq (destructuring-bind (name rhs) args
+        (setf (cdr (binding name env)) (ev rhs))))
+```
+
+The left side is a name. Evaluating it would hand us the old value,
+which is almost comically useless for finding the pair to update. The
+`cdr` of the existing pair is our storage location. Adding a new pair
+to the front of one environment would leave the other references
+pointing at the old one.
+
+```lisp
+(let ((n 10))
+  (let ((advance (lambda () (setq n (+ n 1))))
+        (inspect-n (lambda () n)))
+    (advance)
+    (advance)
+    (inspect-n)))
+; one => 12
+```
+
+Draw the arrows from both closures to the same `(N . 10)` pair.
+Cross out 10 twice, once for each assignment, keeping the arrows in
+place. The closures share a *binding*. Our choice of association lists
+made this work almost for free. A compiler that wants to keep `n` in a
+register has more explaining to do.
+
+## Lab · Separate calls, shared state
+
+```lisp
+(let ((make-counter
+        (lambda (n)
+          (list (lambda () (setq n (+ n 1)))
+                (lambda () n)))))
+  (let ((a (make-counter 10))
+        (b (make-counter 20)))
+    (list ((car a)) ((car a)) ((car (cdr a))) ((car (cdr b))))))
+; one => (11 12 12 20)
+```
+
+Count the calls in `((car a))`. Remove the outer parentheses and inspect
+the result. Now build a third counter by binding `c` to `a` in an inner
+`let`. Predict what happens to `a` when you advance `c`.
+
+**Check your reasoning.** Two calls to `make-counter` allocate two
+different pairs named `n`. Each call also allocates two closures sharing
+its own pair. Binding `c` to `a` makes one more way to get to the first
+two closures. Advancing `c` once after the original experiment makes
+`a`'s observer return 13. There is no third pair named `n`.
+
+Read the [worked evaluator](../src/one.lisp) and compare the
+[HyperSpec's closure example](https://www.lispworks.com/documentation/HyperSpec/Body/03_ad.htm).
+The example uses `funcall`. That's the next small piece of syntax with
+a considerable amount to tell us.
+
+[Next · A second place to look](04-namespaces.md)

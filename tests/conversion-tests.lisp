@@ -1,0 +1,117 @@
+(in-package #:building-lisps)
+(load "tools/probes.lisp")
+
+(defun plan-for (text)
+  (compile-one text (new-heap-session :mode :tail :library nil)))
+
+(defun operands-of (op code)
+  (loop for pc from 0 below (here code) by 3
+        when (eq op (decode code pc)) collect (nth-value 1 (decode code pc))))
+
+;; A middle function must pass through a cell it never reads.
+(let* ((top (plan-for "(let ((x 41)) (lambda (y) (lambda () (+ x y))))"))
+       (middle (first (operands-of :close top)))
+       (inner (first (operands-of :close middle))))
+  (check '(0) (chunk-boxed top))
+  (check '(0) (chunk-boxed middle))
+  (check '((1 . 0)) (chunk-free middle))
+  (check '((2 . 0) (1 . 0)) (chunk-free inner))
+  (check '(1 0) (coerce (chunk-sources inner) 'list))
+  (check '(0 1) (operands-of :cell inner)))
+
+;; Check decisions as well as answers. A pass that never rewrites anything
+;; would still compute the correct value on many of the small examples.
+(dolist (probe '(("(flet ((f () 1)) (f) (f))" 0 2)
+                 ("(flet ((f () 1)) (list (f) #'f))" 1 0)
+                 ("(flet ((f () 1)) (lambda () (f)))" 2 0)
+                 ("(flet ((f () 1)) (flet ((f () 2)) (f)) (f))" 0 2)
+                 ("(labels ((f () (f))) (f))" 1 0)
+                 ("((lambda (x) x) 1)" 0 1)
+                 ("(funcall (lambda (x) x) 1)" 1 0)))
+  (destructuring-bind (source closes directs) probe
+    (let ((code (plan-for source)))
+      (check closes (length (operands-of :close code)) source)
+      (check directs (length (operands-of :direct code)) source))))
+
+(dolist (probe '(("(block a (block b (f)))" ((0 . 2)))
+                 ("(if (p) (f 1) (g 2 3))" ((1 . 0) (2 . 0)))
+                 ("(catch 'x (f))" nil)
+                 ("(block a (f (lambda () (return-from a 7))))" nil)
+                 ("(unwind-protect (f) (g))" nil)
+                 ("(multiple-value-list (f))" nil)
+                 ("(let ((x 2)) (declare (special x)) (f))" ((0 . 0)))))
+  (check (second probe) (operands-of :tail (plan-for (first probe))) probe))
+
+(dolist (trial '(("keep-up" :base 5 3 0 2 0 0)
+                 ("keep-up" :flat 6 2 0 2 0 0)
+                 ("direct" :flat 8 3 2 1 0 0)
+                 ("direct" :direct 7 3 2 0 2 0)
+                 ("tail-lab" :direct 12 0 18 1 0 0)
+                 ("tail-lab" :tail 12 0 1 1 0 9)
+                 ("pending" :tail 12 0 17 1 0 9)
+                 ("pressure" :tail 1288 0 18 3 0 512)))
+  (destructuring-bind (file mode &rest counts) trial
+    (let ((actual (probe (file-text (format nil "examples/~A.lisp" file)) mode)))
+      (check counts (loop for pair on actual by #'cddr collect (second pair)) trial))))
+
+(dolist (policy '(:sweep :copy))
+  (flet ((run (source &optional (size 32))
+           (heap-source source (new-heap-session :policy policy :mode :tail
+                                                 :capacity size :stress t :library nil))))
+    ;; Oldest caller survives all tail transfers. Callees see the newest
+    ;; binding of the special, even while the referring activation disappears.
+    (check '(1000 0)
+           (run "(defparameter *mark* 0)
+                 (defun step-down (n)
+                   (if (= n 0) *mark*
+                       (let ((*mark* (+ 1 *mark*))) (step-down (- n 1)))))
+                 (list (step-down 1000) *mark*)" 5))
+    (check '(40 42)
+           (run "(defun saved (x) (lambda () x))
+                 (defun jump (n f)
+                   (if (= n 0) (list (funcall f) 42)
+                       (jump (- n 1) f)))
+                 (jump 500 (saved 40))" 7))
+    ;; The binding list can be shortened, but the cells must stay shared.
+    (check '((42) (42) (0))
+           (run "(defparameter *v* (list 0))
+                 (defun edit-v () (setq *v* (list 42)))
+                 (defun pass-through () (edit-v))
+                 (let ((pair (let ((*v* (list 1))) (list (pass-through) *v*))))
+                   (append pair (list *v*)))"))
+    ;; A single pending cleanup protects the whole countdown. Move the
+    ;; pending exit's two results while computing the cleanup.
+    (check '(((40) (2)) (1))
+           (run "(defun down (n)
+                   (if (= n 0) (throw 'done (values (list 40) (list 2)))
+                       (down (- n 1))))
+                 (let ((log nil))
+                   (list (multiple-value-list
+                           (catch 'done (unwind-protect (down 1000)
+                                          (setq log (cons 1 log)))))
+                         log))" 12))
+    (check '(nil (nil))
+           (run "(defun relay (fn) (funcall fn))
+                 (list (multiple-value-list (relay (lambda () (values))))
+                       (multiple-value-list (relay (lambda () (values nil)))))"))
+    (check :stale
+           (handler-case (run "(let ((k (block a (lambda () (return-from a 8)))))
+                                 (block a (funcall k)))")
+             (control-error () :stale)))
+    (check '(42)
+           (run "(let ((v (list 42))) (defmacro hold (form) (list 'list (list 'quote v) form)))
+                 (car (hold (list 1 2)))"))
+    (check 42 (run "(catch 'out (unwind-protect (car 0) (throw 'out 42)))")))
+  (let* ((s (new-heap-session :mode :tail :policy policy :capacity 160))
+         (h (heap-session-arena s)))
+    (heap-file "target/simplify.lisp" s)
+    (check 414 (arena-allocations h))
+    (check 2 (arena-collections h))
+    (check (if (eq policy :copy) 29 0) (arena-moved h)))
+  (let ((input (file-text "examples/relay.lisp")))
+    (multiple-value-bind (stats results) (probe input :tail :capacity 8 :policy policy)
+      (check (list (host-read "(right 0)")) results)
+      (check 2 (getf stats :peak))
+      (check 100002 (getf stats :tail)))
+    (check :full (handler-case (probe input :direct :capacity 8 :policy policy)
+                   (heap-full () :full)))))

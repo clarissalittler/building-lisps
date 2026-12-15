@@ -1,0 +1,28 @@
+;; The outer program is Common Lisp. The quoted inner program is a Lisp-1.
+(labels ((fetch (name env)
+           (if (null env)
+               'unbound
+               (if (eq name (car (car env)))
+                   (cdr (car env))
+                   (fetch name (cdr env)))))
+         (interpret (term env)
+           (if (integerp term)
+               term
+               (if (atom term)
+                   (fetch term env)
+                   (if (eq (car term) 'lambda)
+                       (let ((param (car (car (cdr term))))
+                             (body (car (cdr (cdr term)))))
+                         (lambda (arg)
+                           (interpret body (cons (cons param arg) env))))
+                       (let ((fn (interpret (car term) env))
+                             (arg (interpret (car (cdr term)) env)))
+                         (funcall fn arg)))))))
+  (let ((add (lambda (a) (lambda (b) (+ a b)))))
+    (interpret
+     '((lambda (x)
+         ((lambda (f)
+            ((lambda (x) (f 2)) 100))
+          (lambda (y) ((add x) y))))
+       40)
+     (list (cons 'add add)))))

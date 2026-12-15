@@ -1,0 +1,141 @@
+(in-package #:building-lisps)
+
+(flet ((verify (expected source)
+         (check (host-read expected) (effects (read-one source)) source)))
+  (verify "114" (file-text "examples/split.lisp"))
+  (verify "(9 11)" "(let ((f (reset (lambda () (+ 1 (shift (lambda (k) k)))))))
+                     (list (f 8) (f 10)))")
+  (verify "43" "(reset (lambda () (+ 1 (reset (lambda () (* 3 (shift (lambda (k) 42))))))))")
+  ;; SHIFT leaves a fresh delimiter around its receiver and each invocation.
+  (verify "7" "(reset (lambda () (shift (lambda (k) (+ 1 (shift (lambda (j) 7)))))))")
+  (verify "12" "(reset (lambda ()
+                 (progn (shift (lambda (k) (+ 5 (k 0)))) (shift (lambda (j) 7)))))")
+  (verify "((1 3) (2 2) (3 1))" (file-text "examples/choices.lisp"))
+  (verify "(4 5)" "(handle 'x (lambda () (list (perform 'x 3) (perform 'x 4)))
+                       (lambda (n k) (k (+ n 1))))")
+  (verify "((42))" "(handle 'x (lambda ()
+                    (handle 'y (lambda () (+ (perform 'x 40) (perform 'y 2)))
+                               (lambda (n k) (k n)) list))
+                    (lambda (n k) (k n)) list)")
+  (verify "42" "(handle 'x (lambda ()
+                  (handle 'x (lambda () (perform 'x 40))
+                    (lambda (n k) (perform 'x (+ n 1)))))
+                  (lambda (n k) (+ n 1)))")
+  (verify "42" "(handle 'stop (lambda () (car (perform 'stop 42)))
+                         (lambda (x k) x) list)")
+  (verify "(1 2 2)" "(let ((n 0))
+                    (let ((inc (reset (lambda ()
+                                (shift (lambda (k) k)) (setq n (+ n 1))))))
+                      (list (inc nil) (inc nil) n)))")
+  ;; The captured part crosses the inner wind only. Reusing it under
+  ;; a different dynamic parent must not reinstall the original parent.
+  (verify "(d-out a-out a-in d-in b-out a-out a-in b-in)"
+          "(let ((log nil) (saved nil))
+             (let ((note (lambda (x) (setq log (cons x log)))))
+               (dynamic-wind (lambda () (note 'b-in))
+                 (lambda ()
+                   (reset (lambda ()
+                     (dynamic-wind (lambda () (note 'a-in))
+                       (lambda () (shift (lambda (k) (setq saved k))))
+                       (lambda () (note 'a-out))))))
+                 (lambda () (note 'b-out)))
+               (dynamic-wind (lambda () (note 'd-in)) (lambda () (saved 42))
+                             (lambda () (note 'd-out)))
+               log))")
+  (verify "(out in out in out in)"
+          "(let ((log nil))
+             (let ((note (lambda (x) (setq log (cons x log)))))
+               (handle 'twice
+                 (lambda () (dynamic-wind (lambda () (note 'in))
+                              (lambda () (perform 'twice nil))
+                              (lambda () (note 'out))))
+                 (lambda (x k) (k 1) (k 2)))
+               log))"))
+
+(rejects :cek "(reset (lambda () 1))" "Unbound")
+(rejects :effects "(shift (lambda (k) 1))" "needs a RESET")
+(rejects :effects "(perform 'missing 1)" "Unhandled operation")
+(rejects :effects "(perform nil 1)" "operation name")
+(rejects :effects "(reset (lambda () (shift (lambda (k) (k 1 2)))))" "exactly one")
+
+;; A cut through a large pending addition chain uses an iterative walk.
+(let ((term (read-one "(shift (lambda (k) (+ (k 1) (k 2))))")))
+  (dotimes (i 20000) (setf term (list '+ 1 term)))
+  (check 40003 (effects (list (read-one "reset") (list 'lambda nil term)))))
+
+(flet ((verify (expected source)
+         (check (host-read expected) (tasks (read-one source)) source)))
+  (verify "((yield 10) (yield 40) (done 42) (closed))" (file-text "examples/dialogue.lisp"))
+  (verify "((yield (1 3)) (yield (2 2)) (yield (3 1)) (done exhausted))"
+          (file-text "examples/one-at-a-time.lisp"))
+  (verify "(done (busy))" "(let ((c nil)) (setq c (coroutine (lambda (x) (c x)))) (c 4))")
+  (verify "((yield nil) (done nil) (closed))"
+          "(let ((c (coroutine (lambda (x) (emit x))))) (list (c nil) (c nil) (c 9)))")
+  (verify "(1 (2 3) 2 3 nil)"
+          "(let ((q (fifo))) (q 'put 1) (q 'put 2)
+             (list (q 'take nil) (progn (q 'put 3) (q 'view nil))
+                   (q 'take nil) (q 'take nil) (q 'take nil)))")
+  (verify "((finished 0 0) (finished 0 36) (finished 0 85) (blocked 2 waiting))"
+          (file-text "examples/end-marker.lisp"))
+  (verify "(finished 0 nil)" "(schedule nil)")
+  (verify "(finished 0 ((a yield 1) (b yield 10) (a yield 2) (b done 20) (a done 3)))"
+          (file-text "examples/round-robin.lisp"))
+  (verify "(finished 0 ((a spawn c) (b done 2) (c done 3) (a done 1)))"
+          "(schedule (list (list 'a (lambda () (spawn 'c (lambda () 3)) 1))
+                           (list 'b (lambda () 2))))")
+  (verify "(finished 0 ((a send x) (b send x) (c match (x a)) (a done nil)
+                        (c match (x b)) (b done nil) (c done (nil 2))))"
+          "(schedule (list (list 'a (lambda () (send 'x nil)))
+                           (list 'b (lambda () (send 'x 2)))
+                           (list 'c (lambda () (list (receive 'x) (receive 'x))))))")
+  (verify "(finished 0 ((a receive x) (b receive x) (c match (x a)) (a done 1)
+                        (c match (x b)) (b done 2) (c done nil)))"
+          "(schedule (list (list 'a (lambda () (receive 'x)))
+                           (list 'b (lambda () (receive 'x)))
+                           (list 'c (lambda () (send 'x 1) (send 'x 2)))))")
+  (verify "(blocked 2 ((a send x) (b receive y)))"
+          "(schedule (list (list 'a (lambda () (send 'x 1)))
+                           (list 'b (lambda () (receive 'y)))))"))
+(rejects :tasks "(schedule (list (list 'a (lambda () (perform 'task '(oops))))) )"
+         "Unknown task request")
+
+(dolist (trial '(("pipeline" "finished" 0 11) ("stalled" "blocked" 2 7)))
+  (destructuring-bind (file status count turns) trial
+    (let* ((events nil)
+           (result (tasks (read-one (file-text (format nil "examples/~A.lisp" file)))
+                          (lambda (name action data ready waiting)
+                            (push (list name action data (mapcar #'car ready) waiting) events)))))
+      (check (host-read status) (first result))
+      (check count (second result))
+      (check (1+ turns) (length events))
+      (check (host-read "(source square sink)") (fourth (car (last events))))
+      (check nil (fourth (first events)))
+      (check count (fifth (first events)))
+      ;; Compare Chapter 47's table with the actual guest decisions.
+      (let ((ordered (reverse events)))
+        (check (third result) (mapcar (lambda (event) (subseq event 0 3)) (rest ordered)))
+        (check (host-read "((source square sink) (square sink) (sink source square)
+                            (source square) (square) (sink square) (square))")
+               (mapcar #'fourth (subseq ordered 0 7)))
+        (check (if (zerop count) '(0 1 0 1 2 1 2 1 1 0 0 0) '(0 1 0 1 1 0 1 2))
+               (mapcar #'fifth ordered))
+        (check (host-read (if (zerop count) "(source send raw)" "(source done sent)"))
+               (nth 3 (third result)))
+        (if (zerop count)
+            (check (host-read "((sink done 85) (square done sent))") (nthcdr 9 (third result)))
+            (check (host-read "((sink receive squared) (square receive raw))")
+                   (nthcdr 5 (third result))))))))
+
+;; A long yielding task should have bounded continuation depth.
+(defun yielding-depth (n)
+  (let* ((form (read-one
+                (format nil "(let ((go nil))
+                  (setq go (lambda (i) (if (= i 0) 42 (progn (yield i) (go (- i 1))))))
+                  (schedule (list (list 'a (lambda () (go ~D))))))" n)))
+         (peak 0)
+         (report (run-cek (start-cek form (task-env))
+                          (lambda (m) (setf peak (max peak (length (cek-k m))))))))
+    (check (1+ n) (length (third report)))
+    (check (host-read "(a done 42)") (car (last (third report))))
+    peak))
+(check (yielding-depth 10) (yielding-depth 10000))

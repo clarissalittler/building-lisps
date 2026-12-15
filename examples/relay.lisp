@@ -1,0 +1,10 @@
+;; Neither function calls itself. Both return through the same continuation.
+(labels ((left-step (n)
+           (if (= n 0)
+               (values 'left n)
+               (funcall #'right-step (- n 1))))
+         (right-step (n)
+           (if (= n 0)
+               (values 'right n)
+               (apply #'left-step (list (- n 1))))))
+  (multiple-value-list (left-step 100001)))

@@ -1,0 +1,99 @@
+# 76. Count in instructions, land in bytes
+
+Predict both branch targets. You may want to check how wide
+an instruction is in [Chapter 14](14-bytecode.md).
+
+```lisp
+(if nil 9 (+ 40 2))
+; boot => 42
+```
+
+```sh
+echo '(if nil 9 (+ 40 2))' | sbcl --script tools/bootstrap-run.lisp dis
+```
+
+Here's the interesting part of the listing, with the byte
+columns left out. Each row takes three bytes, even `PUSH`.
+
+```text
+ 0  CONST NIL
+ 3  IF-NIL 12
+ 6  CONST 9
+ 9  JUMP 33
+12  GLOBAL +
+15  PUSH
+18  CONST 40
+21  PUSH
+24  CONST 2
+27  PUSH
+30  CALL 2
+33  RETURN
+```
+
+## Make the jumps local first
+
+The first compiler had an adjustable vector and a convenient
+operation for patching a hole in it. We have lists. Write a
+function that takes the three instruction lists for an `if`.
+Have it concatenate five lists in order.
+
+```lisp
+(defun b-if (test yes no)
+  (append test (b-one 'if-nil (+ 1 (b-count yes))) yes
+          (b-one 'jump (b-count no)) no))
+```
+
+The false branch has to skip the true arm **and the jump**.
+Its operand is initially 2. The unconditional jump skips seven
+instructions. Only after we know the whole function do we
+replace a distance `d` at byte offset `pc` with
+`pc + 3 + 3 × d`. This gives 12 and 33. Find the second pass
+in [compile-guest.lisp](../bootstrap/compile-guest.lisp).
+Why does every nested function start counting from zero again?
+
+## Give every variable an address
+
+```lisp
+(let ((x 40))
+  ((lambda (y) (if y (+ x y) x)) 2))
+; boot => 42
+```
+
+After expansion the outer `let` is another lambda call.
+Inside the inner lambda, our compile-time environment starts
+with `((Y) (X))`. Searching for `x` yields `(1 . 0)`.
+Searching for `y` yields `(0 . 0)`. What makes that last
+search work even though slot number zero looks suspiciously
+like failure to a C programmer?
+
+Implement `b-prologue`. Emit `ARGUMENT` and `STORE` for every
+parameter, then `END-ARGS`. Add a body and a `RETURN`. A `CLOSE`
+instruction carries that nested listing. The runtime supplies
+the parent frame at the moment `CLOSE` runs. Compare the
+index card from Chapter 75 with the two fields of this closure.
+
+For a named call, push the result of `GLOBAL`, evaluate and push
+the arguments left to right, then emit `CALL` with the argument
+count. The function name and the variable spelling can coincide.
+
+```lisp
+(defun bump (x) (+ x 1))
+(let ((bump 41)) (bump bump))
+; boot => 42
+```
+
+## Lab · Remove a jump
+
+Change the extra 1 in `b-if` to 0. Work out what the opening
+program returns, then run it. Try a true predicate as well.
+The `boot` checks feed the same expanded forms to the evaluator
+and compiler. A disagreement helps localize a bug. Agreement
+can't catch a mistake in their shared expander.
+
+`assemble-data`, the routine we needed to load an image,
+turns the guest's instruction names into opcodes and writes
+constant pools and byte fields. It sees no source expressions.
+And our compiler is now a collection of ordinary function
+definitions. How many of those definitions can it compile?
+
+[Next · The second build](77-bootstrap.md) · [Contents](../README.md)

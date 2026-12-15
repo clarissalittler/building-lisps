@@ -1,0 +1,6 @@
+(defmethod rewrite-with ((x times-node) (p folding))
+  (let ((form (call-next-method)))
+    (if (and (consp form) (eq (car form) '*)
+             (integerp (second form)) (integerp (third form)))
+        (* (second form) (third form))
+        form)))

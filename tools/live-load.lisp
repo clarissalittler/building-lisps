@@ -1,0 +1,5 @@
+(load "load.lisp")
+(in-package #:building-lisps)
+(let ((s (new-session)))
+  (dolist (file (rest sb-ext:*posix-argv*))
+    (show-results (multiple-value-list (run-file file s)))))

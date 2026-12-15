@@ -1,0 +1,78 @@
+# 71. Save the ring
+
+A perfectly reasonable first attempt at saving a Lisp object is to
+print it to a file. Try printing [this one](../examples/ring.lisp)
+on paper.
+
+```lisp
+(defparameter *ring*
+  (let ((n 40) (ring (cons nil nil)))
+    (rplaca ring (list (lambda (x) (setq n (+ n x))) (lambda () n)))
+    (rplacd ring ring)
+    ring))
+(eq *ring* (cdr *ring*))
+; bounded => T
+```
+
+We've added two destructive pair operations to the bounded VM.
+Each checks the tag, writes a field and returns the original word.
+The last write makes following the cdr an unusually uneventful
+way to spend the rest of the afternoon.
+
+Even a printer that handles cycles has a second problem. The
+closure you get from `export-words` is a display object. Where
+did the binding of `n` go?
+
+## Start inside the heap
+
+Work in the linked-frame machine of [Chapter 22](22-counter.md).
+Stop between top-level forms. Take the word directly from the
+session's special binding for `*ring*`. We're going to save the
+graph reachable from **one root**. Follow `freeze-root` in
+[image.lisp](../src/image.lisp) with two empty columns on paper,
+one for discovered addresses and one for finished rows.
+
+1. Give a new address the next row number **before** following
+   its edges. Queue the address. Subsequent encounters yield the
+   same `(:ref number)`.
+2. Copy the object's fields. Apply `visit-fields` to the copy.
+   Untag integers so 40 is written as 40. A reference to row 40
+   has a different printed representation.
+3. At a closure, separately save the code name, slot count and
+   decoded instruction listing. Recur into the code of `:close`.
+   The collector skips that field because a chunk belongs to the host.
+4. Stop when the number of finished rows catches up with the queue.
+
+On input, allocate **all** the rows, then patch their fields through
+the new address vector. Reverse the two steps on paper. At what
+point would you need an address that didn't exist yet?
+
+```sh
+d=$(mktemp -d)
+sbcl --script tools/image.lisp save "$d/ring"
+sbcl --script tools/image.lisp restore "$d/ring"
+```
+
+The first process exits. The second installs the rows in a fresh
+copying heap and forces collections. The `image` examples in the
+book start from the same restored graph in memory.
+
+```lisp
+(list (eq *ring* (cdr *ring*))
+      (funcall (car (cdr (car *ring*)))))
+; image => (T 40)
+```
+
+## Lab · What did we leave out?
+
+Draw the suspended search from [Chapter 40](40-search.md).
+Saving its frontier would require the suspended control records
+and their environments. This format knows pairs, linked frames,
+closures and immediate data. It omits live calls, other globals,
+the literal cache and the package registry. We reject compound
+constants in saved code. A closure referring to a global helper
+needs that helper reinstalled. Files and sockets need reopening,
+and foreign handles must be reacquired. Load only trusted images.
+Disabling read-time evaluation still leaves executable instructions.
+
+[Next · Inspecting a shared cell](72-inspector.md) · [Contents](../README.md)

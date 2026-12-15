@@ -1,0 +1,106 @@
+# 77. The second build
+
+All of them. That's a fairly short answer to a question that
+took us quite a while to ask. Let's see what evidence we'd
+accept for it.
+
+```sh
+sbcl --script tests/bootstrap-tests.lisp
+```
+
+Find the two lines reporting identical listings. One uses
+mark and sweep and the other uses copying. Read the collection
+counts as well. Selecting a collector and never filling the heap
+would make a rather poor test of it.
+
+## Cross out the old compiler
+
+Open [the driver](../src/bootstrap.lisp) beside
+[the test](../tests/bootstrap-tests.lisp). Keep the three
+source files fixed. Put a new sheet of paper on the desk
+each time you see `boot-install`.
+
+| Machine | How it acquired the three programs | What it produces |
+| --- | --- | --- |
+| Seed | Chapters 1–27 read and compile the files | Listings A |
+| First rebuild | Assemble A and run the definitions in an empty guest | Listings B and test answers |
+| Second rebuild | Assemble B in another empty guest | Test answers again |
+
+The test temporarily replaces the original `read-next` and
+`compile-form` with functions that signal an error. Now
+`boot-build` can only request character codes, invoke the
+guest reader, ask `b-prepare` to expand and lower the forms,
+and invoke `b-compile`. Follow one such call through
+`run-expander`. We already knew how to call a guest procedure
+with source data as arguments. Its name is a souvenir of the
+problem for which we first needed that operation.
+
+Compare A and B structurally. Include every nested function,
+lexical address, constant and branch target. We currently get
+49 top-level definitions. The count includes the reader and
+evaluator. Add a helper and it should change. The equality is
+what matters. It would be easy to write a compiler that always
+produced the same empty list. Try installing that list.
+
+## Run something whose answer we know
+
+```lisp
+(defun add-one (x) (+ x 1))
+(let ((f (lambda (x) (add-one x))))
+  (funcall f 41))
+; boot => 42
+```
+
+The marked examples let us try small programs using the seed.
+The rebuild suite separately runs both products on recursive
+functions, closures, malformed input, macro expansion and the
+simplifier. It checks results against independent expectations
+and compares the two collectors' listings. A program under
+test gets its own execution heap with collection forced at
+allocation points. It can't accidentally call a compiler helper
+left over from building it.
+
+## Who is still doing work?
+
+| Service | Owner after the rebuild |
+| --- | --- |
+| Token boundaries, numbers, lists, quotation, templates | Guest reader |
+| Lexical lookup, explicit closures, application, macro expansion | Guest evaluator and expander |
+| Lowering, lexical addresses, evaluation order, branches and function listings | Guest front end and compiler |
+| Opcode encoding, constant pools, VM dispatch and control stack | Our Common Lisp code running in SBCL |
+| Pair, frame and closure allocation and collection | Our bounded heap and collectors, backed by host arrays |
+| File I/O, character conversion, symbol interning, primitive arithmetic, diagnostics and storage for the implementation | Host services |
+| Classes, generic functions, conditions and restarts | Earlier direct interpreter, outside the rebuilt language |
+
+See the [implementation inventory](../PLAN.md) for the language
+boundaries. We have a self-compiling front end for a small
+Lisp-2. The larger ANSI Common Lisp project still runs the
+original simplifier unchanged. The smaller language runs the
+version with an explicit budget. Neither result says we can
+turn off SBCL.
+
+## One last experiment
+
+Return to the first page. Replace `(funcall f 41)` with `(f 41)`,
+then supply a global definition for `f` that subtracts one.
+What would have to change for the answer to go back to 42?
+Look for the decision in `b-eval` and `b-call`. Does either ask
+the reader how many namespaces we have? Check your guess against the
+instruction listing.
+
+```lisp
+(defun f (x) (- x 1))
+(let ((f (lambda (x) (+ x 1))))
+  (list (f 41) (funcall f 41)))
+; boot => (40 42)
+```
+
+Both calls have a `GLOBAL` instruction. Only one loads the
+variable from the frame. Which name follows each `GLOBAL`?
+
+The first time through, we could answer that question by
+pointing at a line in our implementation. Now we can change
+that line in the language it implements, ask it to rebuild
+itself, and see whether we still agree with it.
+
+[Roadmap](../ROADMAP.md) · [Contents](../README.md)

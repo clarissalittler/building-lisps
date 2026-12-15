@@ -1,0 +1,6 @@
+(let ((n 0) (again nil) (log nil))
+  (let ((row (list (setq n (+ n 1))
+                   (call/cc (lambda (k) (setq again k) 10))
+                   (setq n (+ n 1)))))
+    (setq log (cons row log))
+    (if (< n 4) (again (* n 10)) log)))

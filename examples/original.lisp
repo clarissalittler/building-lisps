@@ -1,0 +1,6 @@
+(defpackage :rates (:use :cl) (:export :bill))
+(in-package :rates)
+(defun rate () 2)
+(defun bill (n) (* n (rate)))
+(defparameter *old* #'rate)
+(bill 7)

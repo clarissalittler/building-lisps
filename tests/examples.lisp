@@ -1,0 +1,87 @@
+(in-package #:building-lisps)
+(defvar *checks* 0)
+
+(defun check (expected actual &optional context)
+  (incf *checks*)
+  (unless (equal expected actual)
+    (error "~A~%Expected ~S, got ~S" context expected actual)))
+
+(defun evaluate-text (stage text)
+  (when (member stage '(:guest-read :guest-eval :guest-expand :boot))
+    (let ((s (boot-seed)))
+      (return-from evaluate-text
+        (ecase stage
+          (:guest-read (boot-read s text))
+          (:guest-eval (boot-program s text :interpret))
+          (:guest-expand (boot-prepare s text))
+          (:boot (boot-program s text))))))
+  (when (eq stage :live) (return-from evaluate-text (run-source text)))
+  (when (member stage '(:bounded :foreign)) (return-from evaluate-text (heap-source text)))
+  (when (eq stage :image)
+    (return-from evaluate-text
+      (heap-source text (thaw-root (freeze-root (ring-session) (read-one "*ring*")) :stress t))))
+  (when (eq stage :syntax) (return-from evaluate-text (syntax-source text)))
+  (when (eq stage :unit) (return-from evaluate-text (load-unit (compile-unit text))))
+  (when (eq stage :opt)
+    (return-from evaluate-text (heap-source text (new-heap-session :mode :tail))))
+  (when (eq stage :heap) (return-from evaluate-text (heap-source text)))
+  (when (eq stage :vm) (return-from evaluate-text (vm-source text)))
+  (when (member stage '(:cl :conditions :clos :mop :macros)) (return-from evaluate-text (run-source text)))
+  (let ((form (read-one text)))
+    (ecase stage
+      (:read form)
+      (:calc (calculate form))
+      (:one (lisp-1 form))
+      (:cps (cps form))
+      (:effects (effects form))
+      (:tasks (tasks form))
+      ((:cek :wind) (cek form))
+      (:two (lisp-2 form)))))
+
+(defun host-read (text)
+  (let ((*read-eval* nil)
+        (*package* (find-package :building-lisps.names)))
+    (read-from-string text)))
+
+(defparameter *target-source*
+  (with-open-file (in (merge-pathnames "../target/simplify.lisp" *load-truename*))
+    (with-output-to-string (out)
+      (loop for line = (read-line in nil) while line do (write-line line out)))))
+
+(defparameter *recovery-source*
+  (with-open-file (in (merge-pathnames "../target/recover.lisp" *load-truename*))
+    (with-output-to-string (out)
+      (loop for line = (read-line in nil) while line do (write-line line out)))))
+
+(defparameter *strategy-source*
+  (with-open-file (in (merge-pathnames "../target/strategies.lisp" *load-truename*))
+    (with-output-to-string (out)
+      (loop for line = (read-line in nil) while line do (write-line line out)))))
+
+;; A line like "; one => 42" checks the preceding code in its Markdown fence.
+(defun check-chapter (path &optional practice (run #'evaluate-text))
+  (let ((count 0) (block nil))
+    (with-open-file (in path)
+      (loop for line = (read-line in nil) while line do
+        (cond ((equal line "```lisp") (setf block ""))
+              ((equal line "```") (setf block nil))
+              ((and block (equal line "; preload target/simplify.lisp"))
+               (setf block *target-source*))
+              ((and block (equal line "; preload target/recover.lisp"))
+               (setf block *recovery-source*))
+              ((and block (equal line "; preload target/strategies.lisp"))
+               (setf block *strategy-source*))
+              ((and block (eql 0 (search "; " line)) (search " => " line))
+               (let* ((cut (search " => " line))
+                      (stage (intern (string-upcase (subseq line 2 cut)) :keyword))
+                      (expected (host-read (subseq line (+ cut 4)))))
+                 (when (or (null practice) (eq practice stage))
+                   (incf count)
+                   (let ((answer (handler-case (funcall run stage block)
+                                   (error (e)
+                                     (error "~A in ~A~%~A" e path block)))))
+                     (check expected answer (list path block))))))
+              (block (setf block (format nil "~A~A~%" block line))))))
+    (when (and (null practice) (zerop count)) (error "Missing examples in ~A" path))
+    (when (plusp count)
+      (format t "~A  ~D examples~%" (pathname-name path) count))))

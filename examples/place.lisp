@@ -1,0 +1,18 @@
+(defun side (pair pick-left)
+  (if pick-left (car pair) (cdr pair)))
+
+(define-setf-expander side (pair pick-left)
+  (let ((p (gensym)) (left (gensym)) (new (gensym)))
+    (values (list p left)
+            (list pair pick-left)
+            (list new)
+            `(progn (if ,left (rplaca ,p ,new) (rplacd ,p ,new)) ,new)
+            `(side ,p ,left))))
+
+(let ((cell (cons 40 7)) (log nil))
+  (flet ((note (tag value)
+           (setq log (cons tag log))
+           value))
+    (list (incf (side (note 'pair cell) (note 'which t))
+                (note 'delta 2))
+          cell log)))

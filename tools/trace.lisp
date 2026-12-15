@@ -1,0 +1,41 @@
+;; Record the actual VM states of one small, trusted chapter example.
+(load "load.lisp")
+(in-package #:building-lisps)
+
+(defun control-summary (record)
+  (let ((saved (mark-saved record)) (pending (mark-pending record)))
+    (if saved
+        (format nil "~A → ~A ~D" (mark-kind record)
+                (chunk-name (registers-code saved)) (registers-pc saved))
+        (if (transfer-p pending)
+            (format nil "RESUME transfer ~S" (transfer-results pending))
+            (format nil "RESUME normal ~S" pending)))))
+
+(defun snapshot (machine)
+  (let* ((r (machine-registers machine))
+         (code (registers-code r))
+         (controls (mapcar #'control-summary (machine-controls machine)))
+         (line (with-output-to-string (out)
+                 (if (machine-done machine)
+                     (write-string "HALTED" out)
+                     (instruction-line code (registers-pc r) out)))))
+    (format t "~A~C~A" (chunk-name code) #\Tab line)
+    (dolist (item (list (machine-results machine) (registers-stack r)
+                        (registers-args r) (registers-env r)
+                        (registers-dynamic r)))
+      (format t "~C~S" #\Tab item))
+    (format t "~C~A~%" #\Tab (if controls (format nil "~{~A~^ / ~}" controls) "NIL"))))
+
+(let* ((*package* (find-package :building-lisps.names))
+       (*print-pretty* nil)
+       (*gensym-counter* 0)
+       (source (with-output-to-string (out)
+                 (loop for line = (read-line *standard-input* nil) while line do
+                   (write-line line out))))
+       (s (new-vm-session))
+       (m (start-machine (compile-one source s) s)))
+  (loop repeat 500 do
+    (snapshot m)
+    (when (machine-done m) (return))
+    (vm-step m)
+    finally (error "Choose a shorter demonstration")))
