@@ -72,6 +72,19 @@ sink gets 49, returns 85 and leaves square one last turn
 to return `sent`. The task that calculated the last square
 finishes *after* the task that used it.
 
+Remember the 5 we found on the [operand stack](14-bytecode.md)
+while we were doing a subtraction? The 36 has exactly the same job. It's the
+completed first operand of a call whose second operand
+is still being evaluated. The main difference is that
+we can now point to the data structure holding it, put
+that structure on a queue, and spend as long as we like
+running unrelated programs.
+
+That last freedom has a consequence we didn't have to
+worry about when all we were waiting for was a subtraction.
+The other program may have finished without giving us
+what we need.
+
 ## Lose one message
 
 Switch to **6 only** or open [the shorter source](../examples/stalled.lisp).

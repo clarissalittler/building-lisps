@@ -14,6 +14,27 @@ variable environment is empty. If we fix that, `(f 20 22)` still looks up
 `f` in a freshly minted primitive table. We have, more or less by
 accident, given our calculator two namespaces.
 
+It's worth making the two repairs separately. Give the calculator
+a binding for `+` in its variable environment by passing the
+whole primitive table as an explicit second argument at the
+host prompt.
+
+```lisp
+(calculate (read-one "(let ((f +)) f)") (primitives))
+```
+
+You should see a printed function object. When we entered the
+body of the `let` there was a pair whose car was `F` and whose
+cdr was the host function for addition. Now change the body
+from `f` to `(f 20 22)`. We go to the trouble of constructing
+a whole new table that we can be quite sure doesn't contain
+a binding for `f`.
+
+There is something familiar about the repair. We already know
+how to ask for the value of an expression in the current
+environment. We've just been unwilling to do that for the first
+element of a list.
+
 ## Remove a distinction
 
 Copy [calc.lisp](../src/calc.lisp) into your work file, renaming
@@ -38,6 +59,13 @@ doesn't settle every question about the treatment of names.
 
 ## Make a function
 
+So far we've been passing around functions somebody else wrote
+in Common Lisp. Let's write one in the guest. There's a mildly
+surprising question about when to do the addition in
+`(lambda (y) (+ x y))`. We certainly can't do it when we see the
+lambda. We don't know `y` yet. But if we put everything off until
+the call, we may have forgotten what `x` meant.
+
 Suppose evaluating `(lambda (y) (+ x y))` returned the list
 `((Y) (+ X Y))`. It records what we need to bind and what we need to do.
 Run this experiment on paper using just those two fields.
@@ -54,6 +82,14 @@ When you finally need a value for `x`, which environment do you have
 handy? The one containing 100. If you use it, you get 102. If you want
 the occurrence of `x` to refer to the binding that encloses the source
 of the lambda, you need to remember something when you encounter it.
+
+Go back to our local `ev` in the calculator. It had a parameter,
+`part`, and it *also* used `env`, a variable belonging to the
+surrounding call to `my-calc`. When we handed `#'ev` to `mapcar`
+we could count on SBCL to remember which `env` went with it.
+That's the service we want to offer our own functions. A function
+together with the bindings it needs from its surroundings is a
+*closure*. We'll build one out of parts we can inspect.
 
 Use the supplied `closure` structure in [one.lisp](../src/one.lisp).
 The constructor is `(close-over params body env)`. The optional fourth
@@ -97,6 +133,22 @@ E1  x = 40  ──▶ E0            F = ((y), ((+ x y)), E1)
 E2  f = F   ──▶ E1
 E3  x = 100 ──▶ E2            evaluate f and 2 here
 E4  y = 2   ──▶ E1            evaluate (+ x y) here
+```
+
+If that jump from `E4` to `E1` seems a little too convenient,
+change the call from `(f 2)` to `(f x)`. Which `x` are we
+passing? We haven't entered the body yet. We look up `f` and
+`x` in `E3` and get a closure and 100. Only *then* do we make
+`E4` with `y` bound to 100. Inside the body we get 40 for `x`.
+Two occurrences of the same name have just contributed two
+different numbers to the same addition.
+
+```lisp
+(let ((x 40))
+  (let ((f (lambda (y) (+ x y))))
+    (let ((x 100))
+      (f x))))
+; one => 140
 ```
 
 **Make the bug happen.** Substitute `env` for `(closure-vars fn)`.

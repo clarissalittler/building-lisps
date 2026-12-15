@@ -35,6 +35,19 @@ Leave the program stopped for a minute. Who is waiting
 for an answer from `walk`? How many times has `changed`
 been called? How many calls to `changed` are *still active*?
 
+The prompt is a fairly audacious thing to put in the
+middle of `error`. We're going to read another expression
+while the evaluator is still busy evaluating the last one.
+What if we simply ran the ordinary REPL here?
+
+Look back at `top-level`. Its job is to give each new
+computation a fresh start. Right now a fresh start would
+be a disaster. We want precisely the dynamic bindings,
+handlers and restarts of the call we've interrupted.
+We'll leave that call in progress and run a much smaller
+loop that can ask it questions and choose one of the
+offers it has already made.
+
 ## Two views of the same instant
 
 Enter `where`. We keep a list of guest procedure names and

@@ -22,10 +22,19 @@ In Chapter 48 we could make either reader by closing over the
 name of a slot. Installing the second reader under the same
 name would have been a problem. Which slot should it look for?
 
-We're going to keep *both* pieces of code. The function named
-`line-of` will choose between them each time it's called.
-We'll spend the next eight chapters working out just how much
-information that choice needs.
+Think of a caller with a mixed list of instructions and
+complaints. It wants to sort them by line number. We could
+teach the sorting routine the slot names `source-line` and
+`location`. We'd then have to go find that sorting routine
+the next time we added something with a line number.
+
+Instead, let's leave the knowledge of how to extract the
+line number next to each class definition. When we look
+up `line-of` we'll get one callable object that keeps
+both pieces of knowledge. It can't finish choosing what
+to do until we've supplied the object whose line we want.
+That delay between looking up a function and choosing a
+body is the beginning of our generic function implementation.
 
 ## Back at the interpreter
 

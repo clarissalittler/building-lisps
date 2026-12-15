@@ -9,6 +9,22 @@ I get five. What if we gave each one a name, saved its free
 variables in a record and wrote a single function that knew
 how to call all five?
 
+Why should five be enough? Surely there are more than five
+possible things to do with the answer to a Lisp expression.
+
+Go back to a conditional. Two tests might be sitting in
+completely different programs. What we do with either answer
+has the same shape. Choose one of two forms and evaluate it
+in the environment we set aside. The forms and the environment
+can vary without limit. The instructions for choosing can
+be written down once.
+
+This is the same separation of code from captured data that
+we used for guest closures. We get an extra advantage this time.
+We're the authors of the evaluator. We can see every place
+in its source that makes one of these functions, even though
+we have no idea how many a guest program will need.
+
 ## Do one by hand
 
 Take the conditional from Chapter 35. Here's the function we

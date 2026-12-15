@@ -34,6 +34,19 @@ replacement. We multiply, return 42 and finish the addition.
 The second call has no pending addition. The third call uses
 the saved procedure and takes its base case.
 
+Here's a way to distinguish two implementations that
+otherwise seem to do the same thing. We could keep the
+procedure object permanently and overwrite its body when
+we encounter the new definition. Or we could allocate a
+new procedure and change what we'll find under the name
+`amount`. If we only ever try `(amount 7)` *after* the
+change, both designs look fine.
+
+The binding of `old` lets us ask the question we really
+care about. Did we change the object I gave you yesterday,
+or did we change the object I'll give you if you come
+back and ask for it today?
+
 ## Find the write
 
 In [interpreter.lisp](../src/interpreter.lisp) follow

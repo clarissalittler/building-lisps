@@ -24,6 +24,19 @@ Compare the output character by character. The same renamed
 program comes out of both expanders. They differ in who had
 to decide which identifiers to protect.
 
+Suppose you and I agree that the author of the macro is
+responsible for the names they write and the caller is
+responsible for the names they supply. In the procedural
+version we had to remember that agreement while writing
+every call to `list`. Forget a single wrapper and the
+program still looked like a perfectly good macro.
+
+The rule gives the expander a chance to keep the agreement
+for us. Look at the template and underline the pieces that
+came through the pattern. Here we underline just the final
+`x`. We've identified the entire contribution of the caller
+without ever having to inspect what they supplied.
+
 ## Two origins
 
 In the pattern `(_ x)`, skip the operator and bind `x` to

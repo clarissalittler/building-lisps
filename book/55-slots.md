@@ -21,6 +21,20 @@ also be in trouble if we'd evaluated it once at `defclass` time.
 We already have exactly the representation we need for a
 [captured initialization form](https://www.lispworks.com/documentation/HyperSpec/Body/07_ea.htm).
 
+Draw one box for `counter` and a new box for the serial
+number of each ticket. Making an ordinary ticket reads
+and changes the first box and copies the answer into the
+new one. Making a ticket with an explicit number writes
+straight into its own box. There's no occasion even to
+look at the counter.
+
+This is a surprisingly good test of an implementation
+of default values. A table of values computed at class
+definition time would give every ordinary ticket the
+same number. Calling the initializer on every allocation
+and then overwriting the answer would leave gaps in the
+numbering. Our test can catch both mistakes.
+
 ## Make a thunk
 
 Find `parse-field` in [classes.lisp](../src/classes.lisp).

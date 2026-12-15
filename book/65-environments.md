@@ -1,5 +1,14 @@
 # 65. Asking the caller's environment
 
+Let's take the question of who supplied a name back to our
+Common Lisp evaluator. This time I'd like to write a macro
+that reports what another macro would do. Think of a little
+debugging aid you could wrap around a troublesome call.
+
+In Chapter 8 we could get away with looking in the session's
+macro table. We were rather spoiled. We had only one table
+worth looking in.
+
 What does `(price)` expand into? If you're about to say
 “Show me the definition of `price`,” which one should I
 show you?

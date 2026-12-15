@@ -21,6 +21,20 @@ pair. Even a correct implementation of `setf` couldn't save
 this expansion. The *macro that wrote it* has already
 duplicated two calls.
 
+Back in Chapter 3 we faced a much smaller version of this
+problem. Evaluating `n` gave us an integer. To change `n`
+we had to stop one step earlier and keep the binding pair.
+We could then read its cdr, do some arithmetic, and write
+back through the very same pair.
+
+What would we need to keep for `side`? A reference to the
+pair would be a good start, but it wouldn't tell us which
+half to change. We'd also like the answer to `which-side`.
+Once we have both answers we can read or write as often as
+we please without calling either of the original functions
+again. The question is how a macro that has never heard
+of `side` can find out what needs saving.
+
 ## Put a price on evaluation
 
 ```lisp

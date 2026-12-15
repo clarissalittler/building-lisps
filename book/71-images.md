@@ -23,6 +23,22 @@ Even a printer that handles cycles has a second problem. The
 closure you get from `export-words` is a display object. Where
 did the binding of `n` go?
 
+Let's agree on what an honest copy of this object would
+look like. After loading it, we should be able to ask for
+the cdr a hundred times and get back to the very same
+pair. More subtly, if we change `n` through one function,
+the other function had better see the change. If we give
+each function its own copy of the number 40, the reader will go on
+reporting 40 no matter how many times we call the writer.
+
+We've solved a good part of this problem already. Our
+copying collector could take a graph apart, move it and
+put all the arrows back in the right places. The wrinkle
+here is that the new heap won't even exist until tomorrow.
+We can't yet write down a destination address. What we
+*can* write down is a promise that two references with
+the same number will be resolved to the same object.
+
 ## Start inside the heap
 
 Work in the linked-frame machine of [Chapter 22](22-counter.md).

@@ -24,6 +24,21 @@ find the same guest object. This is a choice about one constant
 in our machine. Don't generalize from this experiment to two
 separately written quotations.
 
+There's a small trap in the obvious fix. Suppose the first
+time we execute `CONST` we replace the host list in the pool
+with the address of its guest copy. What happens at the next
+collection? If we ignore the pool, that address can go stale.
+If we treat the whole pool as a root, we keep every literal
+we've ever loaded from that chunk for as long as the chunk
+lives.
+
+Look again at the `eq` experiment. During the second call,
+somebody is *still holding on to* the first answer. We have
+to be able to find it. Once nobody is holding on to it we can
+make a fresh copy next time and the old one won't be around
+to object. We'd like a table that tells us where an object
+went without itself giving the object a reason to stay.
+
 ## Keep a dictionary, then forget things
 
 Index a table by host cons identity, using `eq`. Store a guest word

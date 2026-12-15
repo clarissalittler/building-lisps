@@ -20,6 +20,21 @@ available during any computation. Here the function returns
 to the code that invoked it. We can ask it to do something
 else a moment later.
 
+There are two directions of communication hiding here.
+Suppose a reader gets to the end of a damaged file. The
+reader is in a good position to say “I can use a value
+in place of the missing number.” The program that called
+it may be in a good position to say “For this particular
+file, zero would be fine.”
+
+We could give the reader a special argument for that case
+and pass it down through every intermediate call. Instead
+we'll let the reader advertise a procedure under a name for
+as long as it's prepared to make the substitution. Code
+running during that interval can look up the offer and
+call it. The name is the part the two authors need to
+agree on.
+
 ## Find a particular offer
 
 Implement [restart-bind](https://www.lispworks.com/documentation/HyperSpec/Body/m_rst_bi.htm)

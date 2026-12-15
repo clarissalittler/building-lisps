@@ -27,9 +27,9 @@ up ──► frame              up ──► box
         see  ──► see ──► frame
 ```
 
-The extra allocation is the box. If we had kept both functions
-we'd have two arrows to that very same box. Test it with one
-reader and two writers, including a write from the creating frame.
+Let's make sure the two functions still agree about `n` when
+we keep both of them. There's a third interested party here.
+The function that created the closures can change `n` too.
 
 ```lisp
 (let* ((n 40)
@@ -39,6 +39,20 @@ reader and two writers, including a write from the creating frame.
   (list (funcall see) (funcall up) n))
 ; opt => (41 42 42)
 ```
+
+There's a cheaper-looking picture you might have drawn. Put
+the integer 40 in a spare field of `up`. After all, that's
+the only closure we're keeping in `keep-up.lisp`. Remove the
+`car` in that program so the caller gets both closures. Put a 40 in each.
+Run `up` once. How does the 40 in `see` find out?
+
+What we can safely copy into both closures is the **address**
+of the 40. We'll put the integer in a little object of its
+own, called a *box*. That object costs us one allocation at
+the start. It also gives the collector permission to take
+back the rest of the frame as soon as we're done with it.
+That's how we can allocate more objects and end up keeping
+fewer.
 
 ## Give the function another argument
 

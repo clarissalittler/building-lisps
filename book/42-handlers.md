@@ -38,6 +38,19 @@ These are three uses of an *effect handler*. We'll implement
 one operation per handler, one payload per operation and
 reusable resumptions. A payload can be a list.
 
+Try writing `(lookup 'price prices)` in place of the request.
+A lookup routine could certainly tell us the price. What
+would it have to return in the missing case to keep the
+addition from happening? A distinguished value like `nil`
+would oblige the caller to check it. Then we'd have to
+teach each of the other callers the same convention.
+
+Here we've handed the decision about the addition to the
+procedure answering the request. It can supply a number
+and let the addition proceed, or it can leave the addition
+quite happily waiting forever. The arithmetic code doesn't
+have to know which policy we chose.
+
 ## One more kind of prompt
 
 We already know how to cut the continuation. Generalize the

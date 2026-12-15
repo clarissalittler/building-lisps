@@ -15,6 +15,20 @@ to the VM on standard input.
 echo '(foreign-abs -42)' | sbcl --script run.lisp heap copy 256
 ```
 
+Why go outside Lisp to compute an absolute value? We
+could write the guest function in one line. That's just
+what I like about this example. We can settle the question
+of what the arithmetic ought to do before we let the two
+implementations anywhere near each other.
+
+Write down what each participant thinks is being passed
+for the first call. The guest programmer wrote the number
+-42. The VM has an integer word, complete with the two
+tag bits from Chapter 21. The C function expects a signed
+integer in the representation used by the C compiler.
+These last two things can both look like perfectly good
+integers in the host debugger.
+
 ## Predict the wrong answer
 
 The argument -42 lives in the machine as -168. If we pass the

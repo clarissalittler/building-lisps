@@ -32,6 +32,20 @@ of two perfectly reasonable things we mean by *deals with*.
 Where in that sequence could we inspect a stream that the
 cleanup was about to close?
 
+The condition itself can survive the cleanup quite nicely.
+Suppose we put the name of the stream in one of its slots.
+We can still print that name after closing the stream.
+What we've lost is the opportunity to read one more character
+from it.
+
+This gives us a way to implement both behaviors with a
+single search for handlers. Whenever the search finds a
+match, call a function right there. For `handler-bind` it's
+the function the programmer gave us. For `handler-case`
+we'll supply a very small function of our own whose sole
+job is to get the condition out to the waiting clause.
+The exit will take care of the intervening cleanups.
+
 ## Write the transfer by hand
 
 A `handler-bind` function can leave just as well as it can

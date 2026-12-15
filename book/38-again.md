@@ -32,6 +32,17 @@ earth did we get a second lambda? Remember how we implemented
 the `let` that binds `row`. We have a procedure waiting for
 its first argument, which will be the finished row.
 
+Make two columns on your paper. On the left write what
+`list` has already received. On the right write the contents
+of the variable `n`. At capture both columns have a 1 in
+them. That's a rather unfortunate coincidence if you're
+trying to figure out what's getting saved.
+
+Suppose, instead, that the first operand had been
+`(progn (setq n (+ n 1)) 99)`. Would you expect to see
+99 once, three times, or somewhere in the arithmetic we
+do on `n`? Keep the two columns separate as we go.
+
 ## Run it forwards
 
 At step 41 we give 10 to `K12`. We now owe `list` one more
@@ -49,6 +60,10 @@ the watched cells.
 | 41 | 10 | 1 | `(1 10 2)` |
 | 90 | 20 | 2 | `(1 20 3)` |
 | 139 | 30 | 3 | `(1 30 4)` |
+
+If you tried the variation with 99, you get it in the first
+column of *every* row. The last column is still 2, 3 and 4
+in the order in which we made the rows.
 
 The first column of each row stays 1 because it was an *answer*
 saved in a frame. The last column changes because the expression

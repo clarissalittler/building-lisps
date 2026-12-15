@@ -52,6 +52,20 @@ us to 18. There are nine active calls at depths 8 through 0. That's
 can reclaim its frame. We need three positions at once to build the
 list. Twenty-nine really is one short.
 
+Try this modification on paper. Have the first recursive
+call return its list to a `let`, make the second call, and
+then put both answers in a pair. We've done very little to
+the shape of the recursion. But now every leaf on the left
+must stay alive while we visit the right. By the time we're
+done we have a tree of answers to hand back.
+
+In the actual program `progn` discards the left answer.
+It may sit in the heap for quite a while afterward. The
+important moment for the collector is when the last path
+to it disappears. The important moment for the allocator
+is when we finally get around to taking the space back.
+The report lets us see both effects.
+
 ## Read a report
 
 Repeat the copying run with the capacities below. The report goes

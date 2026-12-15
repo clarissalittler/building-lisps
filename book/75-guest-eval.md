@@ -43,6 +43,20 @@ a function binding. We stored the card in a variable binding.
 We can still make that opening example fail, even though we've
 changed the language implementing the evaluator.
 
+Before going on, try a little substitution. Give the
+parameter `x` of a function the list `(+ 20 22)` as
+its value, and make the body simply `x`. The evaluator
+looks up `x` and gives us back the list. It has no reason
+to add the numbers. This is how we've been able to
+manipulate source as data since Chapter 2.
+
+Suppose the caller of our evaluator took the returned
+list and asked for *its* value. Now we'd get 42. There's
+a rather important interval between those two calls.
+The first call could have rearranged the expression,
+duplicated it, wrapped it in a conditional, or thrown
+it away. That's enough room to fit a macro expander.
+
 ## Spend one evaluator twice
 
 What would happen if we put the *unevaluated* operands on a

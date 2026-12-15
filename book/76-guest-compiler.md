@@ -30,6 +30,20 @@ columns left out. Each row takes three bytes, even `PUSH`.
 33  RETURN
 ```
 
+Read the listing once from the point of view of the
+machine. It gets `nil`, jumps to 12 and eventually calls
+addition. Now read it from the point of view of the
+person writing the instruction at 3. They know they
+want to skip the 9. They also have to skip whatever
+instruction we put after the 9 to get past the addition.
+They don't yet know how many bytes of code will precede
+this whole conditional when it's part of a larger expression.
+
+There's one number they can calculate immediately,
+though. If we slide this whole listing down the page,
+the *distance* between the branch and the beginning of
+the addition won't change.
+
 ## Make the jumps local first
 
 The first compiler had an adjustable vector and a convenient

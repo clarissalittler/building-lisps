@@ -1,8 +1,10 @@
 # 24. Mark once, sweep once
 
 Make a heap containing a single pair whose cdr points back to itself.
-There's no operation in our guest library for making that change, so
-let's do it from the host. Load `workbench.lisp` and enter
+We'll use the host to make the cycle so you can see the exact
+field we change. In [Chapter 71](71-images.md) we'll use the
+guest's `rplacd` to make a considerably more interesting one.
+Load `workbench.lisp` and enter
 `(in-package :building-lisps)`.
 
 ```lisp
@@ -26,6 +28,20 @@ The answer is one. We didn't have to break the cycle. The host
 variable `*p*` still contains the old word. It's no longer a usable
 guest reference. Our collector doesn't trawl through all of SBCL's
 variables on the off chance that one of them is important to us.
+
+The pair didn't change between the two collections. In
+particular it had a reference to itself both times. Counting
+the arrows into the pair would still leave us with one reason
+to keep it. The question the collector asked was whether
+there was a path *from a root* to the pair. An arrow that
+begins at an object we've already lost can't help us find it.
+
+Here's a delightfully wasteful way to reclaim one pair.
+Start by assuming that every position in the entire heap can
+be reused. Walk out from the roots and cross off every position
+you can get to. Whatever's left is ours. We'll call the
+crossing off *marking* and the trip through the heap to pick
+up our winnings *sweeping*.
 
 ## Write the marker
 

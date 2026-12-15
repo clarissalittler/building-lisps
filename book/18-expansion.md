@@ -18,6 +18,18 @@ a conditional branch and a constant. The macro has already finished
 its work before the first step. That observation leaves a slightly
 awkward question. Who ran the macro?
 
+There's a potential circle here. To compile a call to `or` we
+have to run a macro. To run the macro on our new machine we'll
+have to compile it. What lets us get started?
+
+Open [the library](../lib/base.lisp) and look at the body of
+the definition of `or`. It can build a list whose first element
+is the symbol `or` without making a recursive call to the macro
+while we're compiling the definition. By the time anybody
+wants to expand that list, the expander is already available.
+We used exactly this little interval between *making* a
+function and *running* it when we implemented `labels`.
+
 ## Boot the library
 
 Start `sbcl --load workbench.lisp` and switch to `building-lisps`.

@@ -40,6 +40,20 @@ a function expecting a single argument, the captured part.
 Compare our spelling with the [reduction rules for shift and reset](https://docs.racket-lang.org/reference/cont.html).
 Our language requires an explicit enclosing reset.
 
+Try replacing `k` by an ordinary doubling function in the
+second program. We call it on 3 and get 6. We keep the 6
+while we call it on 4 and get 8. That gives 14. Only now
+do we use the 100. The calculation takes very little effort
+to follow precisely because we know what a function call
+does when it's finished.
+
+Our new operation has to recover that familiar behavior from
+a piece of *unfinished* computation. We'll need to remember
+where the doubling ends, and we'll need to supply a different
+answer to “where do I go next?” on each of its two uses.
+The first time we still have to do the second doubling. The
+second time we have an addition waiting.
+
 ## Make the cut
 
 Think of `reset` as putting a bookmark in the list of waiting

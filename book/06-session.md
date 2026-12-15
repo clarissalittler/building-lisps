@@ -21,6 +21,15 @@ The `cl` command runs a complete string or standard input and prints
 the last result. In the book each fence marked `cl` starts fresh.
 The REPL keeps your definitions between inputs.
 
+There are two quite independent ways to lose the second line.
+Our reader can throw it away as extra input. Or we can read
+both lines perfectly, run the first one, and start a brand new
+Lisp for the second. Let's arrange to catch each mistake separately.
+First we'll put an ordinary `nil` in front of a number. That
+requires no definitions at all. Once we've got both objects
+back we'll try to make something the first form *did* visible
+to the second.
+
 ## Get back the rest of the file
 
 Make a copy of the reader from Chapter 1. Start the cursor at an
@@ -92,8 +101,24 @@ Every entry to `lisp-2` allocates the global function table. Calling
 Lisps. Move that table out to a `session`. Give the session initially
 empty tables for macros and special variables too.
 
-Put local variables, local functions and, later, block names in a separate
-`scope`. A new top-level form starts with an empty scope. A closure
+What should we do with the local environment from the last
+form? Consider these two lines.
+
+```lisp
+(let ((x 40)) (defun plus-x (y) (+ x y)))
+(plus-x 2)
+; cl => 42
+```
+
+The second line should be able to use `plus-x`. It shouldn't
+be able to use `x`. Yet `x` is needed to get the answer! If
+we keep every binding we make, `x` leaks out. If we throw
+everything away, we lose the definition. Chapter 3 already
+gave us a way to keep a binding alive without making it
+visible to everybody. Let the procedure keep it.
+
+Put local variables, local functions and, later, block names in a
+separate `scope`. A new top-level form starts with an empty scope. A closure
 saves the scope in which it was made. To resolve a function name, try
 the saved local functions and then the session's **current** table.
 

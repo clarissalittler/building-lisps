@@ -24,6 +24,20 @@ This gives us a useful way to observe a program. Install a
 handler that records the conditions we're interested in and
 then returns. The next handler still gets its chance.
 
+Imagine installing that counter around a program written by
+somebody else. The author has already arranged for a handler
+to ring a bell on each pulse. Do you expect the bell to stop
+ringing the day you add the counter? Neither do I. It would
+be especially odd if the answer depended on the value of the
+last expression in our counting function.
+
+Compare this with our `ask` handler in Chapter 42. There the
+body was waiting for somebody to supply a price. Here the
+signaler already knows how to proceed if nobody intervenes.
+That difference is going to save us the considerable trouble
+of cutting out a piece of the continuation every time anybody
+wants to ring a bell.
+
 ## Install a group
 
 In [the evaluator](../src/interpreter.lisp), arrange for

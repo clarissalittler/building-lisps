@@ -43,6 +43,18 @@ Before installing the failure procedure for `y` we must save
 the previous one. When we run out of alternatives for `y`,
 restore it and invoke it.
 
+Try the search with only two values of `x` and no possible
+values of `y`. How many times ought we to try to choose a
+`y`? Twice. The first time we discover the empty list we
+still owe the program a second choice of `x`. The second
+time we're through.
+
+The empty list looks exactly the same on both occasions.
+The difference lies in what we're supposed to do on failure.
+So just before we install a new answer to “What if this
+doesn't work?” we'll save the old one. When we run out of
+alternatives we can put it back and ask it the same question.
+
 ## The entire search
 
 Here's [search.lisp](../examples/search.lisp). Cover up the

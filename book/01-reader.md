@@ -11,6 +11,14 @@ sbcl --script run.lisp read "(a b . c)"
 Two print the same thing. Somewhere between the shell and the printer we
 have lost a considerable amount of punctuation. Where did it go?
 
+Let's work backward from what we want in memory. The host
+operation `(cons 'a 'b)` makes a pair. Given that pair, `car`
+will get us back `A` and `cdr` will get us back `B`. Either
+half can hold another pair. If we keep a value in the first
+half and use the second for the rest of the list, we've got a
+representation for a list of any length. We just need to agree
+on how it ends. We'll put `nil` in the last cdr.
+
 Draw a cons as two boxes. The left box holds the `car` and the right box
 holds the `cdr`. An arrow means that the box contains a reference.
 
@@ -38,6 +46,18 @@ There the reader itself will be a guest program. One test for today is
 whether you can say which decisions are still ours if the host supplies
 a symbol for each spelling.
 
+Take something a little more familiar than `(a b c)`. What should
+our reader do with `(+ 1 2)`? Exactly the same thing. Make three
+conses, put a symbol in the first car and integers in the other two.
+We'd like to be able to ask what the expression means, but we'd also
+like to count its elements, change the 2 to a 3, or print it in a
+book. If the reader went ahead and added, we'd have a perfectly good
+3 and a rather awkward time doing any of those things.
+
+This gives us a useful place to divide the work. Today we'll stop
+as soon as we have the object. Tomorrow we'll write a program that
+takes such an object as its argument and decides what to do with it.
+
 ## Build a reader in three passes
 
 Start `sbcl --load workbench.lisp`. Enter `(in-package :building-lisps)`.
@@ -52,6 +72,14 @@ in your implementation. They already know the solution to this problem
 and several hundred other problems we haven't asked them to solve.
 
 ### Pass 1 · A cursor and an atom
+
+Suppose we've just read the 12 in `(12 345)`. The routine reading
+the integer knows when it has run out of digits. The routine
+assembling the list needs to know where to look for the 345.
+We could return the unread part of the string along with the
+integer. Instead we'll keep the original string and share an
+index into it. The index will always point at the next character
+we haven't used. This is our *cursor*.
 
 Copy the following into your file. The local functions share one variable,
 `i`. A successful `datum` must consume exactly one object, leaving `i`
@@ -79,6 +107,19 @@ at the first character after it. Try to keep that promise as you extend it.
         (when (peek) (error "Extra input at ~D" i))
         answer))))
 ```
+
+Walk through `" -17 "` with a finger on the character at position
+zero. `peek` tells us there's a space under our finger. We could
+ask a dozen times and get the same answer. `take` moves our finger
+one place to the right and gives us the character we just passed.
+That little `prog1` is important. It saves the result of `peek`,
+increments `i` and returns the saved character.
+
+After `skip`, `i` is 1. The token starts there and ends when we
+see the space at position 4. `subseq` takes just the characters
+at positions 1, 2 and 3. We let `skip` deal with the space. This
+division of labor will matter when the character that stopped
+the token is a right parenthesis somebody else is waiting for.
 
 The three helpers `whitespace-p`, `delimiter-p` and `atom-from-token`
 are supplied in [reader.lisp](../src/reader.lisp). Try `(my-read " -17 ")`,
@@ -117,6 +158,13 @@ with a `case` on `(peek)`. On an opening parenthesis consume it and call
 a new local function `items`. Signal an error on end of input or a stray
 closing parenthesis. Otherwise read an atom as before.
 
+Consider `(a (b c) d)`. The first opening parenthesis starts a
+list. The second one starts another list while the first one is
+still waiting for its second element. If I can persuade `datum`
+to hand me back *one object* and leave the cursor just past it,
+the outer list builder need never find out how many characters
+went into making that object. It can ask for the next one, `d`.
+
 Write `items` before reading on. It owns the matching close parenthesis.
 It may call `datum` on each element, even when the element is a list.
 This is why we used `labels`, whose local functions may call one another.
@@ -125,6 +173,11 @@ This is why we used `labels`, whose local functions may call one another.
 (1 () (2 -3) ())
 ; read => (1 NIL (2 -3) NIL)
 ```
+
+There are two questions here. `datum` asks “What kind of object
+starts here?” and `items` asks “Is there another object in this
+list?” The same character, `)`, is an error in answer to the
+first question and a perfectly good answer to the second.
 
 One serviceable first version is recursive.
 
@@ -147,8 +200,16 @@ be `nil`.
 
 ### Pass 3 · A cdr of your choosing
 
-The first version uses a host stack frame per element. Try switching
-to a loop. Push each object onto a temporary list named `backwards`.
+There's a bill for the convenience of `(cons (datum) (items))`.
+Having read `a`, we have to wait for the rest of the list before
+we can call `cons`. Having read `b`, we have to wait again.
+Even a long, completely flat list leaves us with a long succession
+of unfinished calls. We can store the elements we've already seen
+in an ordinary list instead. The cheap end of a list to add to is
+the front, which explains the slightly peculiar order we're about
+to get them in.
+
+Try switching to a loop. Push each object onto a temporary list named `backwards`.
 When you find a close, return `(nreverse backwards)`. Now handle a bare
 dot. Demand a preceding element, read one tail, skip whitespace and
 require a close immediately.

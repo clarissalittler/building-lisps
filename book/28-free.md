@@ -15,10 +15,20 @@ instructions in the function it returns read `x`? There's one.
 What happens if we throw away `x` on the grounds that
 `make-adder` doesn't use it?
 
-We have our first compiler problem. We're about to change the way
-we represent a procedure so it can keep just the bindings it needs.
-Deciding what it needs includes figuring out which other procedures
-it might have to construct.
+Our old machine happens to get this right. By keeping a link
+to the entire enclosing frame it keeps `x`, just as it kept
+the unused observer of our counter. In Chapter 22 that seemed
+rather extravagant. Here it's the only reason the program runs.
+
+Imagine trimming the frame at the instant we make `make-adder`.
+The innermost function doesn't even exist yet. Nobody has
+supplied a `y`. But at some point we're going to ask `make-adder`
+to build a closure for which it can supply every ingredient
+except `x`. Unless we give it `x` now, where will it get it then?
+
+That suggests working backward. Start with the last function
+we'll create. Make a list of the things its creator has to
+supply. Then ask the same question of the creator.
 
 ## Start with addresses
 

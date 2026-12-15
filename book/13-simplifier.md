@@ -42,7 +42,23 @@ we're willing to pay for. Visiting a node is free.
 ; cl => ((+ X 6) 2)
 ```
 
-Before reading `combine`, draw a postorder traversal. Include one
+There are two quite different uses of `*` on this page. In the
+quoted input the two occurrences are symbols in lists. The
+simplifier can notice the 1 in `(* 1 x)` and return `X`
+without anybody ever asking for the value of `x`. In `(* 2 3)`
+we know both operands and can actually call multiplication.
+If we'd given the input directly to Chapter 2's calculator,
+it would have stopped at the unbound variable and we'd never
+have reached the second multiplication.
+
+Now put yourself in the position of the code handling the
+outer `+`. If you're going to decide whether either operand
+is zero, would you rather look before or after simplifying
+the children? Try `(+ (* 0 7) x)`. The zero you want is
+one multiplication away.
+
+Before reading `combine`, draw a postorder traversal. That
+means finishing both children before visiting their parent. Include one
 row for each internal node and two columns for its children **after**
 simplification.
 

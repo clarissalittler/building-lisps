@@ -15,6 +15,20 @@ Look at the control stack. It says `RETURN → TOP 27`. The argument 2
 is now in the argument list, the operand stack is empty, and the
 lexical environment contains two vectors.
 
+It would be quite easy to draw a single arrow from the lambda
+back to `TOP` and think we'd accounted for everything. After
+all, `TOP` is where we go to find `x`, and `TOP` is also where we
+go when we're finished adding. In this example we happen to
+have called the function in the place where we made it.
+
+Now imagine returning the function to somebody else and letting
+*them* call it. We still have to go back to its birthplace to
+find `x`. We owe the answer to the new caller. The two arrows
+can point in quite different directions. We'll put one in the
+closure and the other on the control stack. If you forget which
+is which, ask when we could first have known the destination of
+each arrow.
+
 ## Replace a question with a pair of integers
 
 Draw the following picture immediately after the `STORE` in the

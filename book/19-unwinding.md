@@ -16,6 +16,20 @@ Take one step. The next instruction is at 33, both control records
 are gone, and the result is back. Let's work out what it took to make
 that happen.
 
+There are two perfectly reasonable claims on the result
+register. The protected computation has an answer to deliver,
+and the cleanup is an ordinary piece of Lisp that expects to
+use the machine while it's running. We could forbid cleanups
+from using that register. Try compiling even `(+ 3 4)` with
+that restriction.
+
+It seems kinder to let the cleanup have the whole machine.
+First we'll write down what we were about to do. In this
+example it's “take 42 to the catch for `stop`.” If the cleanup
+finishes normally we'll pick up that instruction where we
+left off. If it decides to throw somewhere else, we'll have
+to be prepared to abandon even an escape in progress.
+
 ## The destination is more than a program counter
 
 ```lisp

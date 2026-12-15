@@ -44,6 +44,20 @@ a different way for them to communicate.
 Neither call has returned yet. The scheduler has two jobs
 to put back on the queue. Which one should go first?
 
+Yesterday every job that gave up its turn was willing to
+run again immediately. A receiver waiting for a value is
+different. We could keep putting it at the end of the ready
+queue, taking it off, finding that we still had nothing for
+it and putting it back. Given two receivers and no senders
+we'd have an impressively busy machine.
+
+Let's take the receiver out of circulation. We have to
+leave it somewhere a sender can find it. Since the sender
+knows the name of the channel, that's a good name under
+which to file the suspended computation. If the sender
+gets there first we'll have to file both a computation
+and the value it wants to deliver.
+
 ## Two queues per channel
 
 Use a symbol to name a channel. Give each invocation of

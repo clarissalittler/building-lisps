@@ -24,8 +24,21 @@ keep definitions between experiments. A `; preload` comment tells
 the test runner which file to load first. For the opening example
 use `sbcl --script run.lisp repl target/simplify.lisp`. Start
 a fresh session before defining a condition class a second time.
-Leave the bytecode
-machine where we left it in Part VI.
+We'll leave the bytecode machine where we left it in Part VI.
+
+The last few chapters might suggest a rather ambitious solution.
+Capture the rest of the tree walk and hand it to the caller.
+The caller could decide whether to resume it. We could certainly
+design a language that worked that way. Let's see how much of
+the problem we can solve while leaving the walk right where
+it is on the stack.
+
+Stop in `combine`. We have the two integers 2 and 3. We know
+we'd like to replace the node by 6. We also know we're out of
+money. The first two facts are going to be much harder to
+reconstruct once we leave `combine`. So we'll make a little
+record of them now. Then we'll look for somebody interested
+in the record *while we're still here*.
 
 ## Make the problem an object
 

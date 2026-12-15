@@ -24,6 +24,19 @@ It keeps the environments alive and calls the functions again with
 different inputs. A broken implementation of special variables might
 get the first call right and leave the second one a nasty surprise.
 
+If the second implementation had been a translation of the
+first, line for line, I'd have rather little confidence in this
+experiment. In fact the two implementations have had to solve
+some of the same problems in quite different ways. When the
+budget runs out, one borrows a host `throw`. The other goes
+looking through control records we built ourselves. Agreement
+on the exhausted case is particularly interesting because the
+two routes back to the caller have so little in common.
+
+On the other hand, suppose both gave us the wrong answer
+for a variable spelled with a mixture of upper and lower case.
+Where would you look first?
+
 ## What are we comparing?
 
 The machines agree on these examples. They share the reader,

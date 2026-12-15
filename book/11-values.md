@@ -16,6 +16,19 @@ Run `sbcl --script run.lisp cl "(values 3 4)"`. The driver prints two
 lines. Now try `(values)`. The line beginning with a semicolon is a
 diagnostic from the driver. The guest supplied no objects to print.
 
+Suppose our simplifier wants to tell us both what it simplified
+and how many units it spent. We could return `(list tree cost)`.
+That would work, but it would change every existing caller. One
+that used to ask for the operator with `(car (simplify tree))`
+would suddenly get back a whole tree.
+
+What if we put the simplified tree first and made it possible for
+the caller to ask for any further answers? An old caller could
+keep using `car`. A caller interested in the cost could arrange
+to receive both values. The body of `simplify` could be identical
+in the two cases. The difference would be in the expression
+surrounding the call.
+
 ## Let the consumer decide
 
 In a one-value context, use the first result or `nil` if there wasn't

@@ -13,6 +13,20 @@ It does in Chapter 3. In Chapter 4 we put quite a bit of work into making
 it fail. By then we'll be able to say exactly which lookup failed, and
 why replacing `(f 41)` with `(funcall f 41)` repairs it.
 
+There's a small oddity about writing a Lisp in Lisp. I can show
+you `(+ 20 22)` and, unless I tell you where I typed it, you won't
+know whether it's a piece of our implementation or an example for
+that implementation to run. When the two Lisps give the same
+answer, it can be quite hard to tell who's doing the work.
+
+So we'll spend a fair amount of time making them disagree.
+We'll let a function call work that Common Lisp would reject.
+We'll run a program that makes 1,300 allocations on a machine with
+room for 30 objects. And we'll stop in the middle of a calculation,
+finish it, and then finish it again with a different answer.
+Each experiment gives us a way to see a decision we might otherwise
+have left to the Lisp running underneath us.
+
 You'll need some experience programming and enough Common Lisp to read a
 `defun`. If you've never written a reader or interpreter, start at the beginning.
 If you have, try the last lab first and see how many environments you can

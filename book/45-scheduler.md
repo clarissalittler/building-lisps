@@ -22,6 +22,18 @@ and nobody is waiting for help. The last field is the history.
 Read the entries for `a` alone. Can you tell from them whether
 there was another job?
 
+Run the first three events with two index cards. Write
+“start A” on one and “start B” on the other. Pick up A.
+When it yields 1, cross out “start” and write “resume just
+after the first yield.” Where you put the card down determines
+the scheduling policy.
+
+Put it on top of B and A can get straight back to work. Put
+it underneath B and B gets a turn. We'll use the second
+policy. It requires no change at all in the representation
+of a suspended job. We can change our minds about fairness
+by changing what we do with a list.
+
 ## Build the ready queue
 
 We need to remove the oldest entry and put a new entry at

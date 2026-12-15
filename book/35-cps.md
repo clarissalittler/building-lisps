@@ -21,6 +21,20 @@ keep our existing syntax, left-to-right evaluation and `nil`
 as the only false value. The `cl`, `vm`, `heap` and `opt`
 commands still run the Common Lisp project.
 
+In the tree walker we could predict what would happen after
+we'd visited the left child. In the evaluator that depends
+on what sort of expression the child belongs to. An integer
+might be the first argument of an addition, the test of an
+`if`, or the entire program. It would be a shame to complicate
+our implementation of integers to account for this variety.
+
+We'll give every call to the evaluator a third argument.
+In the addition it remembers which arguments we have left
+to evaluate. In the conditional it remembers the two branches.
+At the very outside, all it has to do is give us our answer.
+In each case the integer rule can do the same thing. Deliver
+the number to whoever asked for it.
+
 ## Follow a conditional
 
 Write `cps-eval` with parameters `form`, `env` and `k`.

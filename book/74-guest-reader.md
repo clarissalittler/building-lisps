@@ -14,6 +14,21 @@ reader returns a list of all the forms it found. It hasn't tried
 to evaluate the call to `f`, so it hasn't had to make up its mind
 about Lisp-1 and Lisp-2 yet.
 
+It's worth saying just how far back we're going. Our first
+reader was a Common Lisp program that used `char` to look
+at a string. We'd now like the program doing the reading
+to be one our own compiler can compile. We could start by
+implementing strings, indexing and a library of character
+operations. Or we could ask what we actually did with
+that string.
+
+We looked at the next character, moved forward by one,
+and occasionally remembered where we started a token.
+A list will do. Its car is the next character code, its
+cdr is the rest of the input, and we can collect the
+characters of a token as we go. For once, turning
+everything into a list is going to save us some work.
+
 ## The first input is a list of numbers
 
 Start with the input `(x 12)`. The host hands the new reader

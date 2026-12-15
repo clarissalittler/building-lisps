@@ -27,6 +27,19 @@ to the first snapshot. Here's the same experiment on paper.
 @5 closure LAMBDA @4
 ```
 
+Try explaining that first line about @0 to someone who
+hasn't seen the program. The first number names a row of
+the notebook. The word `pair` tells us how to interpret
+the next two entries. Its car lives on line @1. Its cdr
+lives on the very line we're reading. We have just
+described an infinite walk in a finite amount of space.
+
+Notice also that there's no @ in front of 40. You can
+follow the arrow to a closure, and then to a frame, but
+you can't follow an arrow to 40. Here's a place where
+the distinction we paid two tag bits for in Chapter 21
+shows up in the way we present the object to a reader.
+
 ## Give the inspector a stopping rule
 
 Write `inspect-root` against the rows from

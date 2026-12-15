@@ -1,5 +1,18 @@
 # 37. Hand the rest to the program
 
+In Chapter 36 the evaluator could look at the continuation
+after every step. The program being evaluated couldn't get
+at it at all. Suppose we let a program ask for it, put it in
+a variable and use it wherever it could use a procedure of
+one argument. We already know what the argument means. It's
+the answer the continuation has been waiting for.
+
+We'll spell the request `call/cc`. We give it a procedure,
+and it calls our procedure with the saved continuation. That
+accounts for the `lambda` and the name `out` in the example
+below. The interesting question is what happens to the work
+we were in the middle of when we supplied that answer.
+
 ```lisp
 (+ 2 (call/cc (lambda (out) (* 100 (out 40)))))
 ; cek => 42

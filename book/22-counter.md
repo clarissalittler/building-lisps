@@ -26,6 +26,19 @@ activation, selects a result and asks the collector to run. This
 makes the root easy to see. The usual file runner separates top-level
 `progn` forms and loads the library, so its addresses will differ.
 
+We can get two quite convincing answers to the opening
+question by inspecting the source. One integer ought to do
+for remembering 40. Or perhaps we should count the two
+functions that use it as well. Neither calculation tells us
+whether we can safely reuse a particular spot in memory.
+
+So we'll turn the question around. Suppose we've just handed
+the result to a user. Starting with the thing we handed over,
+what could we get to by looking inside it, then looking inside
+what we found? Include every reference our representation
+actually stores. We'll see in a minute why that last
+qualification costs us something.
+
 ## Reconstruct the picture
 
 The notation `@3` means “the object at index 3.” I've decoded the

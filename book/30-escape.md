@@ -27,6 +27,19 @@ There's a top-level frame, one box for `n`, two activations of
 `bump` and three pairs in the result. We haven't taken the function
 body and pasted it into the caller. We still call it twice.
 
+There's an important difference between calling `bump` twice
+and making `bump` twice. In the program above the `flet` runs
+once. The two calls each need a place to put a new value of
+`x`, but they can both get at the same box for `n`. We've
+saved the one allocation that used to happen at the `flet`.
+The two activations still have to take place.
+
+To decide whether we can do this, read the body of the `flet`
+as if you were looking for a way to embarrass the compiler.
+Where could somebody have got hold of the procedure and
+kept it for later? A place where that can happen is what
+we mean here by an *escape*.
+
 ## What would make that unsafe?
 
 ```lisp

@@ -1,5 +1,19 @@
 # 10. Who set the budget?
 
+Here's a job for the next four chapters. Take the expression
+`(+ (* 1 x) (* 2 3))` and simplify it as far as we can without
+knowing the value of `x`. We can get rid of the multiplication
+by 1. We can multiply 2 by 3. That leaves `(+ x 6)`.
+
+Now suppose I've paid for just one change. Which change do I
+get? How will I find out what you spent? And if you discover
+halfway through a very large expression that I'm out of money,
+how will you stop?
+
+We'll give each of those problems a little room. This chapter
+is about keeping the accounts. To begin with we'll dispense
+with the algebra and just spend some money.
+
 ```lisp
 (defparameter *budget* 10)
 (defun spend () (setq *budget* (- *budget* 1)))
@@ -18,6 +32,20 @@ list of every function that might spend some of it.
 Rename every occurrence of `*budget*` to `budget`. Predict the new
 result. The stars are a very good convention. The interpreter has no
 opinion about them. It's `defparameter` that changes the binding rule.
+
+We could have written `(spend budget)` and passed the result
+along to the next call. We'll do something very like that at
+the end of the book. But picture a tree walker that delegates
+to a dozen little functions, three of which sometimes spend a
+unit. We'd have to teach the nine intermediaries about budgets
+just so they could get the information to the other three.
+
+The interesting call above is the second `(spend)`. The source
+of `spend` sits outside the `let`. The *call* sits inside.
+In Chapter 3 we quite deliberately arranged for the source
+to win that argument. We still want that behavior for ordinary
+variables. What we're adding is a way to say, for a particular
+name, “Ask the computation I'm taking part in.”
 
 ## Separate the three questions
 

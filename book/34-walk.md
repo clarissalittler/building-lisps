@@ -35,6 +35,38 @@ For the moment assume our tree is a proper three-element list and
 (combine op (walk left) (walk right))
 ```
 
+Suppose we stop the first call of `walk` just before it
+returns. It has a perfectly good answer, say `X`. Could we
+ask it to finish the job for us? It would have to remember
+the operator, visit the right subtree, combine the results
+and then do whatever the caller of `combine` was going to
+do. That's rather a lot to expect of a function that was
+just asked to simplify the symbol `X`.
+
+Here's a way to ask without teaching the leaf case anything
+about trees. Write the expression below on paper and draw a
+box where the first result goes.
+
+```text
+(combine op [   ] (walk right))
+```
+
+Give the box a name, say `a`, and put a `lambda` around the
+whole thing.
+
+```lisp
+(lambda (a) (combine op a (walk right)))
+```
+
+Now we have a function of one argument we can
+hand to the left child. The left child can finish its job
+by calling the function. And we've recovered the unfinished
+work while it's still easy to recognize in the source.
+
+There's one detail left. Once we have the result of `combine`,
+who gets *that*? Our caller can play exactly the same trick
+on us.
+
 Give `walk` one more parameter, `k`, a function expecting the
 simplified tree. A leaf used to return `x`. It now evaluates
 `(funcall k x)`. For an internal node, spell out what to do with

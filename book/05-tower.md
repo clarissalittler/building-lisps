@@ -17,7 +17,16 @@ The result is 42. Here are the three programs involved.
 | Middle | [tower.lisp](../examples/tower.lisp) running on `two` | Our `vars` and `funcs` association lists |
 | Inner | The quoted expression near the bottom of `tower.lisp` | The value of the middle program's variable `env` |
 
-The inner program is data as far as the middle reader is concerned.
+The file goes through our reader once. When the middle program
+gets down to a call like `(interpret 'x env)`, the quote has
+already done a great deal of useful work for us. It lets the
+symbol `X` get all the way to the parameter `term` without the
+middle evaluator asking for a variable named `x`. Take away
+the quote and we'd have to explain to the middle evaluator
+where to find that variable before we could even start the
+experiment.
+
+So the inner program starts life as an ordinary piece of data.
 We get to write down its rules. We'll use integers, variables,
 single-argument lambdas with one body form, and single-argument
 applications. We'll supply just one initial binding.
@@ -72,6 +81,17 @@ rather unpleasant lines by hand for `(lambda (x) x)`. The cdr of the
 term is `((X) X)`. Its first element is the parameter list `(X)`.
 Its second is the body `X`. We're missing `second` and `third` and
 have chosen to suffer briefly.
+
+Freeze the action at the end of that `let`. We have finished
+interpreting a lambda. We haven't started interpreting its body.
+Suppose the next thing the middle program does is `(funcall fn 17)`.
+It binds **its own** variable `arg` to 17. The inner program
+knows nothing about a variable called `arg`. It wants `x`.
+The inner `cons` builds `(X . 17)` and the outer `cons` puts
+that pair in front of the old bindings. Now the recursive call
+to `interpret` can look up `X`. Those two calls to `cons` are
+where one language's argument passing becomes another language's
+environment.
 
 The returned function closes over `param`, `body` and `env`, and has
 access to the local function `interpret`. Three variable bindings and

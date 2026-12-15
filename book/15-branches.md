@@ -11,6 +11,21 @@ considerable trouble to avoid. It has visited both branches of the
 `if`. There's even an instruction for calling `car` with the integer
 17. Step through the program. Which offsets actually execute?
 
+There are two walks to distinguish. If I ask the compiler about
+`(car 17)`, it can tell me how to look up `car`, how to supply 17
+and how to make a call. It can write all that down without ever
+trying to take the car of an integer. Whether the machine will
+*get to* those instructions is a question about the program
+counter.
+
+With `nil` written right there in the source we might reasonably
+wonder why the compiler bothers. Replace it with `(< x 0)` in a
+function we'll call a hundred times. We need one piece of code
+that can make a hundred separate decisions. We'd like both
+possible routes through it to end with the answer in the same
+place. Otherwise the next instruction would have to know which
+route we'd taken.
+
 ## Give every expression the same job
 
 Write a compiler for integers, `nil`, `t`, quotation and ordinary
@@ -20,8 +35,15 @@ calls. Start by writing down its contract.
 > results in the result register. They leave the operand stack they
 > found on entry intact.
 
-The last sentence is what lets us place one compiled expression in
-the middle of another. For a literal, emit `CONST`. For quotation,
+Take the subtraction in Chapter 14's multiplication. On entry
+to the subtraction, the stack already contains a 5 and the
+function for multiplication. The instructions for subtraction
+may use as much additional stack as they like. When they finish,
+we need precisely that 5 and that function back, with 6 in the
+result register. This is why we can compile a subtraction
+without knowing who wants the answer.
+
+For a literal, emit `CONST`. For quotation,
 emit `CONST` with the quoted object. For a named primitive call,
 emit `GLOBAL` with the name and then `PUSH`. Compile each argument
 from left to right, following each by `PUSH`. Finally emit `CALL`

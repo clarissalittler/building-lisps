@@ -16,6 +16,21 @@ Try that in `sbcl --script run.lisp repl`. Quoting both operands
 rules out a clever trick with environments. Even `quote` gets its
 argument after the reader has done its work.
 
+We spent the last few chapters making sure an occurrence
+of a name found the right binding. Here's a question we
+were letting the host answer for us. When we looked up
+`x` in an association list, how did we recognize another
+occurrence of `x` in the first place?
+
+Our lookup uses the identity of symbols. By the time it
+runs there's no string comparison left to do. In a small
+program the arrangement we made in Chapter 1 seems ideal.
+Then you load two files whose authors independently thought
+`helper` would be a nice private name. The second author
+has just replaced a function the first author is still
+using. We'd like to give each of them a place to intern
+the name without disturbing the other.
+
 ## Put a table in front of the environment
 
 Go back to [Chapter 1](01-reader.md). When we interned a spelling we

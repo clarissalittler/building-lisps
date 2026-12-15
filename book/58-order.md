@@ -20,6 +20,19 @@ settles the matter. For the third call the first argument
 is an integer. Its precedence list puts `integer` ahead of
 `t`. We're done.
 
+It helps to do the first two calls rather slowly. In
+`(choose-side 'a 2)` the left method is out of the running
+before we start worrying about priority. In `(choose-side 1 'a)`
+the right one is out. Only the third call asks us to put
+two methods in order.
+
+Consequently “the first argument wins” is a dangerous
+summary of the rule. If we stopped as soon as we found
+a method with a wonderfully specific first parameter, we
+might pick one whose second parameter couldn't possibly
+accept the argument we gave it. Finish checking *all*
+the arguments before comparing the survivors.
+
 ## Let the author set the order
 
 ```lisp

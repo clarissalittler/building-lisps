@@ -20,6 +20,20 @@ the default. Both parents contribute names for supplying an
 initial value. Change the order of the parents and predict
 which of the two answers changes.
 
+Let's separate two questions that happen to be answered
+on the same line. How many places are there to store a
+margin? One. How many declarations have something to tell
+us about that place? Two. If we simply threw the second
+declaration away when we encountered a repeated slot name,
+we'd lose the ability to specify `:art-margin`. If we
+allocated two places, `slot-value` would need more than
+the name `margin` to say which one it meant.
+
+So first we'll put the classes in order. Then, for each
+slot name, we'll gather the declarations we find along
+the way. Some properties need the first answer we find.
+Others need a contribution from everybody.
+
 ## Make a list of constraints
 
 We'll compute a *class precedence list* for each class when

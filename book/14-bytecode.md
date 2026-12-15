@@ -1,5 +1,28 @@
 # 14. Where were we?
 
+We left a 5 lying around in Chapter 2. We were evaluating
+`(* (+ 2 3) (- 10 4))`, the addition had finished, and we had to
+do the subtraction before we could multiply. I asked where we
+were keeping the 5 and then rather airily assigned the problem
+to the implementor of `mapcar`.
+
+I'd like to have a go at that job.
+
+Suppose somebody gives us a machine that can do arithmetic but
+has no idea how to evaluate a list. We can still get it to do
+our multiplication. Give it instructions to fetch the function
+for multiplication, save it, compute 5, save that too, and go
+on to the subtraction. By the time we get to the `CALL` that
+does the multiplication, the original source can be long gone.
+
+There are two programs for us to write. The *compiler* walks
+the source tree, writing down instructions in the order
+we'll need them. The *virtual machine*, or VM, carries out
+those instructions. We'll start in the middle, with an
+instruction sequence somebody else has written for us. Here's
+a subtraction with just enough going on that we can get it
+backwards.
+
 ```lisp
 ; step
 (- 50 8)
@@ -32,6 +55,14 @@ Start with three things on your piece of paper.
 * A result register holding a list of the values from the last
   computation. `(42)` is one answer. `NIL` is no answers.
 * A stack of operands. Put the top at the left.
+
+Why both a result register and a stack? Imagine that `(+ 2 3)`
+has just put 5 into the register. The very first instruction of
+the subtraction is going to put something else there. If we
+want 5 later, we'd better copy it out now. `PUSH` does that.
+In fact, by looking at the stack just before the subtraction
+starts we can tell there's an unfinished multiplication without
+looking at the source.
 
 You'll need a byte vector and a table of constants, which we'll call
 the pool. Together with a name and a count of local slots, these make a
@@ -105,6 +136,49 @@ Now run the program one instruction at a time.
 `vm-step` returns the list of results **after** executing one.
 Immediately after the call the answer is there, but `machine-done`
 is still false. We have yet to execute `RETURN`.
+
+## Find the 5
+
+Here's [the calculator's multiplication](02-calculator.md)
+again. This time we can stop the machine between the addition
+and the subtraction.
+
+```lisp
+; step
+(* (+ 2 3) (- 10 4))
+; vm => 30
+```
+
+If you're working on paper, run
+`sbcl --script run.lisp trace '(* (+ 2 3) (- 10 4))'`.
+The offset on a line tells you what we're about to do.
+The registers tell you what we've already done.
+
+Move to offset `0027`, nine steps in. The result register
+holds `(5)` and the stack holds the multiplication function.
+Take two steps. We've looked up subtraction and lost the 5
+from the result register. Find it on the stack.
+
+Now leave your finger on that 5 and go to `0048`. Here's the
+stack with the printed function objects abbreviated.
+
+```text
+top →  4    10    -    5    *
+       └──────────┘    └────┘
+       subtraction     still waiting
+```
+
+`CALL 2` takes two arguments and a function. It leaves
+everything to the right of the line between the two groups
+alone. Step once and you should see 6 in the result register.
+The stack has exactly what it had before we started work on
+the subtraction. One more `PUSH` and we have everything we
+need to multiply.
+
+In Chapter 2 the indentation in our trace was doing a lot
+of work. Each time we indented, we were counting on SBCL
+to keep the unfinished call for us. Here we can point to
+the exact two entries that survived the subtraction.
 
 ## Lab · Five instructions suffice
 

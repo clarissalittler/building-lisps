@@ -26,6 +26,19 @@ Run `sbcl --script run.lisp cl < examples/capture.lisp`.
 The three macros have exactly the same caller. Try to
 account for every addition before reading on.
 
+Before doing the arithmetic, take the macro call apart as
+we did in Chapter 8. The expander receives one symbol, `TMP`.
+It hasn't been given 2. If the caller had written `(car xs)`
+instead, the expander would have received a pair, and would
+have been under no obligation to know what an `xs` was.
+
+Now comes the uncomfortable bit. The expander has some
+symbols of its own to contribute. It wants a name for a
+temporary and a name for a helper function. Once we put
+all those symbols in the same list, can the evaluator
+tell which author put which one there? Look closely at
+the last two operands in the expansion.
+
 ## Two arrows pointing in opposite directions
 
 Start with `(macroexpand-1 '(raw tmp))`. The expander

@@ -16,6 +16,24 @@ How does the body of the second method get hold of the
 first one? Searching for `charge` again with 4 would land
 us right back where we started.
 
+Write the answer to the dispatch question on paper.
+
+```text
+charge on 4       integer method, number method
+```
+
+Now cover the first entry with your thumb. What's left
+is precisely the dispatch information the integer method
+needs in order to make its call. The number method will
+get the same treatment, only there's nothing left under
+it. So `next-method-p` has a particularly inexpensive
+implementation.
+
+The nice thing about the thumb is that you can lift it.
+Calling the next method needn't permanently remove anything
+from the list. If a method asks twice, we'd like it to
+start at the same place both times.
+
 ## Give the method its tail
 
 In [combination.lisp](../src/combination.lisp) start with

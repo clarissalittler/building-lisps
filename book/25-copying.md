@@ -6,6 +6,20 @@ at 6 is a pair whose fields still point at 2 and 4. If we were to
 clear the old space now, we'd have a lovely new pair with two
 completely useless pointers.
 
+Last chapter we found the live objects, then took a second
+trip through the heap to find the rest. Suppose one object
+survives in a million positions. That second trip is going
+to take quite a while to accomplish something we can describe
+in a few words. Keep this one, take everything else.
+
+What if, as soon as we found the survivor, we put it somewhere
+else? Then we could take back the entire old region at once.
+We'd have to pay for that somewhere else, and we'd have to
+repair the references to the survivor. Let's see exactly what
+that trade buys us. Our implementation also clears the old
+host vector so SBCL can reclaim its contents. Keep that extra
+cost in mind if you time this experiment.
+
 We'll give ourselves two equally large regions, called *semispaces*.
 One holds the objects we're using. The other is empty. At collection
 time we copy reachable objects to the empty region and change every

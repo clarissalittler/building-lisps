@@ -19,11 +19,24 @@ and compiler from Part IV still work. We'll change the representation
 of the values that flow through the machine. We'll keep the previous
 `vm` command so we can check our work.
 
+Suppose we give the machine a vector and make it promise to
+put every new pair into one of its positions. We can enforce
+a limit now. We can also examine the vector when it's full.
+How can we tell which positions we're allowed to reuse?
+
+An obvious place to start is the result register. If it holds
+a pair, we'd better keep that pair. If it holds the number 13,
+we're quite free to reuse position 13 as far as that result is
+concerned. Until now SBCL could tell us which kind of thing
+we had by answering `consp`. As soon as we start using integers
+for addresses we owe ourselves another way of answering that
+question.
+
 ## An integer and a pair walk into a register
 
-Suppose we represent a pair by the index of its entry in a vector.
-We have a pair at index 13. A program adds 6 to 7. How is `car`
-going to tell the difference between those two results?
+Give the machine a pair at index 13. Now have it add 6 to 7.
+It has to be possible to hand either result to `car` and get
+exactly one complaint.
 
 Reserve the bottom two bits of an integer for a *tag*. Put the actual
 information, the payload, above those bits.

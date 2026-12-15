@@ -38,6 +38,19 @@ tempting results.
 ; wind => 42
 ```
 
+In Chapter 19 we took a good deal of trouble to run a cleanup
+on the way out of a computation. We never once had to consider
+what to do on the way back in. Imagine that the code we're
+about to resume expects a log file to be open and the cleanup
+closed it. Jumping straight to the next instruction would be
+a rather efficient way of writing to a closed file.
+
+We need a pair of actions, one for crossing the boundary
+in each direction. The tricky part is deciding which
+boundaries a particular jump crosses. A jump from one place
+inside the log-writing code to another place inside it
+should leave the file alone.
+
 ## First do the ordinary call
 
 Maintain a second list in the machine. `cek-winds` describes the

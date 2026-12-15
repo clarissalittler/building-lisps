@@ -12,6 +12,24 @@ for `f`, in plain sight. In fact, if you look up that variable, you'll
 find a perfectly good closure. The failing lookup asked a different
 question.
 
+Why go to the trouble of breaking a program that worked? Try
+writing `(let ((list 7)) (list list))` in yesterday's Lisp.
+The binding does its job rather thoroughly. It supplies 7 both
+times we ask for `list`, and very shortly we find ourselves
+trying to call 7. In Common Lisp I can use `list` for the thing
+I'm working on and still be perfectly free to call `list`.
+I'd like to know exactly what it costs to get that convenience.
+
+```lisp
+(let ((list 7)) (list list))
+; two => (7)
+```
+
+To see both kinds of binding being made, we'll use `flet`.
+Read it for now as the counterpart of `let` that gives local
+names to functions. Here we give a name to a function of one
+argument and then use the same name for an integer.
+
 ```lisp
 (flet ((tag (x) (list 'fn x)))
   (let ((tag 7))
@@ -66,6 +84,15 @@ rejects the call. Both of these are fine.
 See [conses as forms](https://www.lispworks.com/documentation/HyperSpec/Body/03_abab.htm)
 for the Common Lisp rule. Our implementation dispatches on a fixed set
 of special names. The standard also accounts for macro bindings.
+
+Now we have a perfectly good way to *store* the function in
+`examples/scope.lisp` and no way to get the ordinary call rule
+to use it. We could have the rule try `funcs` first and fall
+back to `vars` on failure. Imagine adding a function named `f`
+to a working program. Every existing call through a variable
+named `f` might silently change its mind about whom to call.
+I'll pay a few extra characters to be able to say which lookup
+I have in mind.
 
 ## Move between the two namespaces
 
@@ -145,6 +172,14 @@ This is a surprisingly good use for a handful of empty cons cells.
 2. Call this extended environment `inner`. Build the closures saving
    `inner` for `labels` or the original `funcs` for `flet`.
 3. Fill the existing bindings. Only then run the enclosing body in `inner`.
+
+Imagine making `even-step` first. At that instant the slot for
+`odd-step` is empty. Is that a problem? Making a closure stores
+the body for later. Only *running* the body can demand the
+other function. By then we will have filled both slots.
+If you ever find yourself adding an exception to lookup for
+“the function I'm currently defining,” try drawing these two
+bindings first. Neither one has to be special.
 
 The decisive expression in `local-functions` is this one.
 

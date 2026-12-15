@@ -18,6 +18,19 @@ A *root* is a reference we can get to directly from outside the
 managed heap. In this example one of our roots is in a piece of
 host bookkeeping that didn't even exist a moment ago.
 
+The difficulty is that the collector is part of the program
+whose memory it's inspecting. A call to `list` can trigger a
+collection halfway through implementing `list`. It would be
+quite nice if the collection could wait until we had a finished
+pair to show it. Unfortunately the reason we called it was that
+we had nowhere to put the pair.
+
+We do have a little freedom. We can choose **which instant**
+in the implementation of `list` we'll allow the interruption.
+If we can get all the storage we need at that instant, we can
+spend the rest of the operation building the list without
+worrying about another interruption.
+
 ## Decide when the collector may run
 
 In this implementation the only ordinary way into the collector is

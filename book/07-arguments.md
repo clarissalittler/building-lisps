@@ -15,6 +15,20 @@ The old `extend` checked two lengths and zipped two lists. We still
 use it for local function names. Calling a procedure now involves a
 small program of its own.
 
+Follow ticket 2 as far as the point just before we bind
+`colour`. The caller has evaluated its operands and handed us
+`(2 NIL)`. We've taken the 2 off the front to bind `n`. That
+leaves `(NIL)`. On ticket 1 we'd have `()` at the same point.
+Draw both lists as conses if the difference is hard to see.
+
+A particularly tempting piece of code here is `(if (car args) ...)`.
+Both lists have the same car. What we want to know is whether
+we still own a cons. We can answer that question once, save
+the answer for `supplied` and then decide how to get a colour.
+That last step may mean running quite a bit of arbitrary guest
+code. It would be nice to have worked out in advance where to
+find it.
+
 ## Compile the parameter list once
 
 Take a sheet of paper and divide it into required parameters, optional
@@ -71,6 +85,14 @@ Walk through the second call. The default for `b` never runs. The
 default for `c` sees both the explicit `nil` and the true supplied-p
 flag. If you computed all defaults in the saved definition scope, this
 would be a rather brief experiment.
+
+Compare that with the first call. Bind `a` to 4. Now the
+expression `(+ a 1)` makes sense and gives us 5. Bind `b` to
+5 and `got-b` to `nil`. *Now* the default for `c` can see
+both names and produce `(5 NIL)`. By the time we get to `others` there are no
+arguments left. In Chapter 2 we went to some trouble to keep
+the initializers of a `let` from seeing one another's bindings.
+Doing that here would break the very first default.
 
 ## Force the mistake to be observable
 

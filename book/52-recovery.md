@@ -21,6 +21,27 @@ clause binds `n` to 40 and returns 40 to the pending
 addition. We haven't had to rerun the code that led up to
 the error.
 
+Why put the `restart-case` *inside* the addition? Move it
+out one pair of parentheses and try the experiment again.
+
+```lisp
+(define-condition need-number (error) ())
+(handler-bind
+    ((need-number (lambda (c)
+                    (when (typep c 'need-number)
+                      (invoke-restart 'supply-number 40)))))
+  (restart-case (+ 2 (error 'need-number))
+    (supply-number (n) n)))
+; conditions => 40
+```
+
+The handler did exactly what it did before. But this time
+the waiting addition was on the path we took out of the
+computation. We got an answer for the whole sum where we
+meant to supply an answer for one operand. When we get
+back to our simplifier this pair of parentheses will decide
+whether we have to walk the tree again.
+
 ## Reuse a destination
 
 Open [eval-restart-case](../src/restarts.lisp). As in

@@ -40,6 +40,20 @@ Follow those three names back to their binders. The two
 numbers come from different `let` forms. The function comes
 from the outermost one.
 
+Imagine that I cut `tmp` out of the call with scissors and
+pasted it into the expansion. I'd like one more thing on
+that scrap of paper. I'd like the address of the place I
+cut it from. Then, if there's any doubt about what the
+author meant by `tmp`, I can go back and look.
+
+Why keep an entire environment for one name? Try giving
+`add-credit` the argument `(+ tmp (credit 0))`. Now we
+have a piece of source with three names in it. Its `credit`
+should find the caller's helper, while the `credit` in
+the surrounding expansion should find the other one. No
+single decision about what to do with the spelling
+`credit` will get both of them right.
+
 ## What gets closed over?
 
 A procedure closure saved a body and the environment in

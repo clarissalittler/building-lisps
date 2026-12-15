@@ -30,6 +30,19 @@ product**. For the same recording on paper, run
 `sbcl --script tools/dispatch-trace.lisp`. The [recorder](../tools/dispatch-trace.lisp)
 uses the guest to ask which methods apply.
 
+Compare the left product, `(* 1 x)`, with the right one,
+`(* 2 3)`. One disappears and the other stays put. Would
+you expect to be able to reuse the dispatch decision we
+made on the left when we get to the right?
+
+We can. Both calls give us a product and the same policy.
+They'll use the same methods. What those methods discover
+when they look at the children is an entirely different
+matter. If we stored the *answer* to the first call and
+reused it on the right, we'd have just proved that six
+equals `x`. Keep an eye on exactly what we put in the
+cache.
+
 ## Count the decisions
 
 Select **First walk**. The seven calls to `rewrite-with`

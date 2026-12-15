@@ -52,6 +52,20 @@ spine and share the objects on it. Why would a deep copy
 that duplicated the class objects defeat the identity test
 at the start of this chapter?
 
+Here's how I'd use these questions to track down a method
+that never seems to run. First ask the generic function
+which methods it has. A miss at this point sends me back
+to the file containing the definition. Then ask which
+methods are applicable to the particular arguments I'm
+looking at. A method that disappeared between those two
+lists sends me looking at the specializers.
+
+Finally, suppose the method is present in both lists but
+comes second in the second one. Now I'd like to know what
+the first method does with `call-next-method`. We can get
+a fair way through this investigation before we need to
+look at the body of a single method.
+
 ## A small inspector in guest Lisp
 
 ```lisp

@@ -1,5 +1,17 @@
 # 12. Getting out
 
+We're halfway through simplifying a tree and we're about to
+spend a unit we haven't got. Our caller is waiting for a
+simpler tree. Its caller is waiting for the other child of
+an addition. We'd like to tell the person who set the budget
+that we're out of money, preferably before anyone tries to
+add `exhausted` to anything.
+
+We could test the second return value after every recursive
+call and pass the bad news along. Or the person setting the
+budget could give us a destination to jump to. That sounds
+straightforward until two people set budgets.
+
 Two pieces of code can have the same nesting and very different ideas
 about where they're going. Predict the result of each before reading on.
 
@@ -23,6 +35,19 @@ The first `leave` refers to a block visible where the lambda was
 written. The second `leave` looks for the nearest matching catch
 active when the lambda runs. The inner catch receives 17, at which
 point the outer body has one more expression to evaluate.
+
+Try explaining the two answers using only the name `out`.
+Both pieces of code have two of those, and in both programs
+the inner one is the most recent one we entered. The missing
+piece is *when we chose which one we meant*.
+
+This is the same argument we had about the two values of `x`
+in Chapter 3 and the two budgets in Chapter 10. This time
+the thing associated with a name is a place to continue the
+computation. In the first program that place is past the 42.
+In the second it's just before the 42. On a printout of the
+program you can mark those places with a pencil. How do we
+make something we can put in a table?
 
 ## Make a destination
 

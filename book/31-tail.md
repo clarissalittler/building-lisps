@@ -33,6 +33,18 @@ This time you owe somebody an addition. Each of eight suspended
 calls has a partially evaluated `+` on its operand stack. Those
 return records are doing useful work.
 
+Try finishing the first run by hand. Write 42 on a slip of
+paper and pass it up through the nine invocations. Each one
+is entitled to inspect the answer. None has anything to do
+with it except hand it on. If the last invocation knew where
+the first one was supposed to send the answer, we could have
+sent it there directly.
+
+Try the same trick starting with 34 in the second run. Every
+person you skip costs you one. The two functions look very
+much alike if you count calls on the way *down*. The difference
+we care about shows up on the way back.
+
 ## A call in tail position
 
 A *continuation* tells us what to do with a result. In the first

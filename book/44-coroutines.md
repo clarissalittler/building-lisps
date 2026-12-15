@@ -13,6 +13,19 @@ very expression that handed me 10.
 ; tasks => ((YIELD 10) (YIELD 40) (DONE 42) (CLOSED))
 ```
 
+Take a pencil and cover up the first `emit`, leaving a hole
+in the initializer of `reply`. The 10 went *out* through that
+hole. What will come back in? We won't find out until the
+second call to `talk`. That call supplies 20, so we bind
+`reply` to 20 and get as far as `(+ 20 (emit 40))`.
+
+At this point there's a different hole. We've computed the
+20 on the left of the addition. The call `(talk 22)` fills
+the hole on the right and the computation finishes. The 40
+we saw a moment ago has taken no part in the addition. It
+was a message to the caller. If you got 60 on your first
+attempt, see which direction you were sending the 40.
+
 Run `sbcl --script run.lisp tasks < examples/dialogue.lisp`.
 The new `tasks` command starts the same evaluator with a few
 guest definitions loaded. Open [coroutines.lisp](../lib/coroutines.lisp).

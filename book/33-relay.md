@@ -36,6 +36,20 @@ change the callee and rearrange the arguments several times before
 we know whether we have a primitive or guest code. Keep the
 decision about the continuation through that entire loop.
 
+Take two consecutive handoffs. `left-step` has an `n` and
+computes a smaller one for `right-step`. Before the new call
+we need both the old invocation and enough information to
+start the new one. Once we're inside `right-step`, what could
+make us look up the old `n` again? Neither function closes
+over the other one's parameter. And there is no pending
+addition that might want it on return.
+
+That's why the interesting number is the largest amount of
+work we have to keep *at once*. We can go right on making
+new frames, making lists for `apply` and throwing them away
+for a very long time. A counter of allocations will keep
+going up quite happily on a machine with a fixed space bound.
+
 ## Account for the peak
 
 The longer program makes 100,001 handoffs. In the host workbench

@@ -54,6 +54,17 @@ To test your own library from the host use
 editing. For comparison the marked examples here run in a session
 that already contains the worked library.
 
+Notice the rather odd division of labor in our little library.
+We needed a different evaluator rule to get `if`. To get
+`when` we wrote a function that arranges for somebody else
+to use that rule. Once `when` has expanded there may be no
+trace of it in the expression the evaluator runs.
+
+Now suppose we want `(and p q r)`. We could use the same trick
+if we knew there would always be three operands. There may be
+three hundred. The useful question is how to get rid of *one*
+of them and leave a smaller version of the same problem.
+
 ## How many rules does and need?
 
 Before looking at the source, supply the missing three right sides.
@@ -77,6 +88,13 @@ non-Boolean results too.
 What happens if we use the recursive rule even on a single operand?
 `(and 5)` becomes `(if 5 (and) nil)`. The answer is now `T`.
 A test suite made entirely of true and false would be delighted.
+
+Try expanding `(and p q r)` only as far as
+`(if p (and q r) nil)`. If `p` fails, we have the answer.
+If it succeeds, its value is of no further interest. The
+last operand is special precisely because there's nobody
+left to take over from it. Now imagine trying to discard the
+first successful result in an `or`. What would we return?
 
 ## The asymmetry in or
 

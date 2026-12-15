@@ -48,6 +48,18 @@ There are two environments in play here.
 ; cl => 42
 ```
 
+Stop once in each of those environments. In the macro body,
+the variable `test` has the symbol `READY` for its value. Does
+that mean the test succeeded? Symbols other than `nil` are true,
+so the answer would be yes if we tested it *here*. Fortunately
+all we're doing with it is putting it in a list.
+
+We return `(IF READY NIL (+ AMOUNT AMOUNT))`. This time
+`ready` is a variable reference in the surrounding `let`.
+Its value is `nil`. We do the addition. Moving the decision
+from the generated `if` into the macro body would have
+changed the answer without changing either binding.
+
 Make `expand-once` return two host values, the replacement and a
 flag. On a miss return the original and false. Don't use the
 replacement itself as the flag.
@@ -62,7 +74,8 @@ replacement itself as the flag.
 For a real call, check the local function environment first. A local
 function of the same name hides the global macro. For an explicit
 guest call of `macroexpand-1` we support the default global environment.
-We have no guest environment objects to pass as an optional argument.
+We'll learn how to pass a caller's environment explicitly in
+[Chapter 65](65-environments.md).
 
 The [standard macroexpansion operation](https://www.lispworks.com/documentation/HyperSpec/Body/f_mexp_.htm)
 distinguishes expanding once from repeatedly expanding the result.
@@ -72,7 +85,12 @@ spectacularly ineffective base case.
 
 ## A notation for building trees
 
-The simplifier we'll run in Chapter 13 needs to put several forms
+In [Chapter 13](13-simplifier.md) we'll write a program that
+simplifies arithmetic expressions. To keep it from getting
+carried away we'll give it a limit on the number of changes
+it can make. We'd like to be able to write something like
+`(with-rewrite-limit 10 ...)` and put as much code as we please
+in place of the dots. Our macro will have to fit all that code
 inside a new piece of source. Backquote lets us write that tree with
 holes. Start with these three experiments.
 

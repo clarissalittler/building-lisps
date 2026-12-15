@@ -42,6 +42,20 @@ evaluator. Add a helper and it should change. The equality is
 what matters. It would be easy to write a compiler that always
 produced the same empty list. Try installing that list.
 
+It's easy to get lost in the family tree here, so follow
+just one function, `b-if`. In the seed machine its body
+was compiled by the compiler we wrote in Common Lisp in
+Part IV. When that body runs, it helps compile all the
+conditionals in the guest compiler, including the ones
+that decide which sort of expression we're looking at.
+
+On the next sheet of paper, the code that runs when we
+call `b-if` is code that our guest compiler produced.
+That's the interesting change of generation. If we'd
+kept loading the three source files with `heap-file`
+before each test, we could have got the right answers
+every time and never once run the compiler we built.
+
 ## Run something whose answer we know
 
 ```lisp

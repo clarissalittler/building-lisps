@@ -14,6 +14,18 @@ We could easily end up with an unbound catch tag. It doesn't matter
 that `receive-it` had no arithmetic left to do. It was also offering
 a way out to any procedure it called.
 
+Try replacing the body of `send-it` with the number 42.
+All of a sudden the optimization appears to work. In both
+versions there was somebody ready to receive 42 on an ordinary
+return. Only one version asked whether anybody was still
+listening for `mail`.
+
+So there are two questions to ask at a call site. Would we
+pass the result straight on? And is the caller providing
+anything to the callee for the duration of the call? In
+Chapter 10 we made a point of letting code several calls
+away take advantage of just such an arrangement.
+
 ## Two instructions spelled LEAVE
 
 Look at `compile-block-body` and the `catch` case in

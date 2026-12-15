@@ -17,6 +17,20 @@ Try supplying an explicit `nil` for `y`. Run the modified expression
 with `run.lisp trace`. The argument list just before `PRESENT` is now
 `(NIL)`. The default code is still in the chunk. We jump right over it.
 
+Who should supply that 42? It might seem natural to make the
+caller add the missing argument. But consider a call made with
+`funcall`. The compiler could be looking at a variable whose
+value will be one of a dozen functions. Each function could have
+an entirely different notion of what a nice default would be.
+
+Even if we knew which function we were calling, the `x` in the
+default belongs to the new invocation. We want the same lexical
+bindings when evaluating `(+ x 2)` as we'll have at the start of
+the body, apart from those we haven't made yet. So we'll put a
+short program at the entrance to the function. Every caller,
+however it found us, will end up running it. This little program
+is called the *prologue*.
+
 ## Compile the calling convention
 
 Chapter 7's parameter parser is still useful. Feed its description to

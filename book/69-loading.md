@@ -16,6 +16,20 @@ I like `defvar` for this question. It looks as though the second
 copy of the file should reset the counter. It very carefully refrains
 from doing so.
 
+There are at least three moments at which a load might
+be said to have succeeded. We might have read all the
+characters from disk, turned them all into Lisp objects,
+or finished evaluating all the forms. A missing parenthesis
+can get past the first of these. A call to an undefined
+function can get past the second.
+
+Now take a file with a good definition on the first line
+and a mistake on the last. By the time we discover the
+mistake, have we installed the definition? The answer is
+a property of the loop we wrote in Chapter 6. We can
+work it out with a file two characters longer than the
+definition itself.
+
 ## Load the first half of a mistake
 
 Start a **host** REPL with `sbcl --load load.lisp`. Run these forms

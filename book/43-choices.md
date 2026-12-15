@@ -41,6 +41,20 @@ whose answer happens to be `nil`.
 ; effects => (NIL)
 ```
 
+Let's see what that last argument, `list`, has bought us.
+The handler wants to combine the answers from different tries.
+If every successful try gives us a list containing one answer
+and a failed try gives us the empty list, `append` does exactly
+the bookkeeping we need. A success whose value is itself a
+list still counts as one success. It's safely inside another
+pair of parentheses.
+
+Now comes the useful bit. A try may itself encounter a choice
+and produce *several* successes. We can still hand the resulting
+list to exactly the same `append`. This is why we took such
+care over the difference between no answers and one empty
+answer.
+
 Now write the general clause. Invoke `resume` once for each
 alternative. Each invocation already returns a list of answers.
 Use `append` to concatenate them. The `effects` environment

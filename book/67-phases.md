@@ -28,6 +28,26 @@ next one. The file compiler collects code to run *later*
 in a fresh session. It makes the macro available to the
 compiler. The preceding `defun` supplied code for the loader.
 
+Change just the second line of the program to
+`(defmacro answer () '(helper))`. Try to account for
+the effect of that one quote.
+
+```lisp
+(defun helper () 42)
+(defmacro answer () '(helper))
+(answer)
+; unit => 42
+```
+
+We still have a call to `helper`. This time the macro
+hands that call back to the compiler as a piece of source.
+The compiler can quite happily write a `GLOBAL` instruction
+for a name it has never seen. When the loader finally gets
+to that instruction it has already installed the definition
+on page one. In the original version we wanted the compiler
+to receive the number 42, so somebody had to do the work
+of calling `helper` a good deal earlier.
+
 ## A helper for the compiler
 
 ```lisp

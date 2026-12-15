@@ -28,6 +28,20 @@ All three. The photograph is a document and the color
 printer is a printer. Finding the applicable methods is
 one job. Choosing what to do with them is another.
 
+Where in the evaluator could we possibly make this choice?
+When we read `print-mode` we haven't even read its arguments.
+When we resolve the operator we know how many argument forms
+there are, but `(make-instance 'printer)` is still a piece of
+source. And when somebody writes `(funcall fn photo ink)`
+the spelling `print-mode` might be nowhere in sight.
+
+There is one place all these routes meet. At the instant
+we're about to apply a function we have the callable object
+and the actual arguments. We've used that moment before to
+distinguish a primitive from a guest procedure. We can make
+one more distinction there without changing the rules for
+evaluating a single argument.
+
 ## Put an object in the function cell
 
 Start in [state.lisp](../src/state.lisp). Give a
