@@ -1,0 +1,50 @@
+name: Publish Building Lisps
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install SBCL and the Markdown renderer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y sbcl
+          python3 -m venv "$RUNNER_TEMP/book-env"
+          "$RUNNER_TEMP/book-env/bin/pip" install markdown-it-py==3.0.0
+          echo "$RUNNER_TEMP/book-env/bin" >> "$GITHUB_PATH"
+      - name: Check examples and build the interactive book
+        run: |
+          make test book
+          mkdir _site
+          cp build/building-lisps.html _site/index.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Publish the book
+        id: publish
+        uses: actions/deploy-pages@v5

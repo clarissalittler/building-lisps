@@ -2,6 +2,8 @@
 
 *A hands-on book about implementing Lisp-family languages in Common Lisp.*
 
+[Read the interactive edition](https://clarissalittler.github.io/building-lisps/) · [Start Chapter 1](book/01-reader.md) · [Get the code](https://github.com/clarissalittler/building-lisps)
+
 Here is a program that ought to give us a nice, uneventful 42.
 
 ```lisp
